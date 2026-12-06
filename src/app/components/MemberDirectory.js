@@ -29,18 +29,26 @@ function MemberName({ member }) {
   );
 }
 
+function isBackdropClick(event) {
+  if (event.target !== event.currentTarget) return false;
+  const { left, right, top, bottom } = event.currentTarget.getBoundingClientRect();
+  return event.clientX < left || event.clientX >= right || event.clientY < top || event.clientY >= bottom;
+}
+
 export default function MemberDirectory({ members }) {
   const { currentContent, preferredLanguage } = useContext(LanguageContext);
   const labels = currentContent.memberDirectory;
   const [selected, setSelected] = useState(null);
   const dialog = useRef(null);
   const opener = useRef(null);
+  const pressedBackdrop = useRef(false);
 
   useEffect(() => {
     if (selected && !dialog.current.open) dialog.current.showModal();
   }, [selected]);
 
   function closeProfile() {
+    pressedBackdrop.current = false;
     setSelected(null);
     opener.current?.focus();
   }
@@ -83,6 +91,11 @@ export default function MemberDirectory({ members }) {
         lang={preferredLanguage}
         aria-labelledby="member-profile-name"
         onClose={closeProfile}
+        onPointerDown={(event) => { pressedBackdrop.current = isBackdropClick(event); }}
+        onClick={(event) => {
+          if (pressedBackdrop.current && isBackdropClick(event)) dialog.current.close();
+          pressedBackdrop.current = false;
+        }}
         className="m-auto max-h-[85vh] w-[calc(100%_-_2rem)] max-w-xl overflow-y-auto rounded-2xl border border-cN300 bg-cWhite p-6 text-cBlack shadow-xl backdrop:bg-cBlack/60 sm:p-8"
       >
         {selected && (
@@ -91,10 +104,11 @@ export default function MemberDirectory({ members }) {
               <button
                 type="button"
                 autoFocus
+                aria-label={labels.close}
                 onClick={() => dialog.current.close()}
-                className="rounded-md border border-cN400 px-3 py-2 text-sm font-semibold hover:bg-cN100 focus-visible:outline-cGreenDark"
+                className="grid h-11 w-11 place-items-center rounded-md border border-cN400 text-2xl leading-none hover:bg-cN100 focus-visible:outline-cGreenDark"
               >
-                {labels.close}
+                <span aria-hidden="true">×</span>
               </button>
             </div>
             <header className="flex flex-col items-center gap-4 text-center sm:flex-row sm:text-start">
@@ -118,8 +132,8 @@ export default function MemberDirectory({ members }) {
             )}
             {(selected.website || selected.email) && (
               <div className="flex flex-wrap gap-x-6 gap-y-2 border-t border-cN300 pt-4 text-sm font-semibold text-cGreenDark">
-                {selected.website && <a href={selected.website} className="underline">{labels.website}</a>}
-                {selected.email && <a dir="ltr" href={`mailto:${encodeURIComponent(selected.email).replace("%40", "@")}`} className="min-w-0 break-all underline">{selected.email}</a>}
+                {selected.website && <a href={selected.website} target="_blank" rel="noopener noreferrer" className="underline">{labels.website}</a>}
+                {selected.email && <a dir="ltr" href={`mailto:${encodeURIComponent(selected.email).replace("%40", "@")}`} target="_blank" rel="noopener noreferrer" className="min-w-0 break-all underline">{selected.email}</a>}
               </div>
             )}
           </article>

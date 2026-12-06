@@ -50,7 +50,7 @@ function publicEmail(value, consent) {
 
 function contactOptions(value) {
   return [...new Set(value.split(",")
-    .map((option) => option.trim().replace(/^yes\b[\s,:;!–—-]*(?:to\s+)?/i, "").trim())
+    .map((option) => option.trim().replace(/^yes\b[\s,:;!–—-]*(?:to\s+)?/i, "").replace(/^for\s+/i, "").trim())
     .filter((option) => option && normalize(option) !== "no"))];
 }
 
