@@ -22,6 +22,7 @@ function Navbar({ setPreferredLanguage }) {
   const router = useRouter();
 
   const isActive = (href) => {
+    if (href === "/join") return router.pathname === href || router.pathname.startsWith("/join/page/");
     if (href.includes('/details')) {
       return router.pathname.includes('/details');
     } else if (href.includes('/school/isn')) {

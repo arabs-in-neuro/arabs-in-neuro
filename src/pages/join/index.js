@@ -1,25 +1,16 @@
-import { readFile } from "node:fs/promises";
-import { join } from "node:path";
 import MemberDirectory from "@/app/components/MemberDirectory";
+import { getDirectoryPage } from "@/app/utils/memberDirectoryPages";
 import JoinUsOverview from "./components/joinUsOverview";
 
-export async function getStaticProps() {
-  let members = null;
-  const snapshotPath = join(process.cwd(), "public/member-directory/members.json");
-  try {
-    members = JSON.parse(await readFile(snapshotPath, "utf8"));
-    if (!Array.isArray(members)) throw new Error("Invalid member directory snapshot");
-  } catch (error) {
-    if (error.code !== "ENOENT") throw error;
-  }
-  return { props: { members } };
+export function getStaticProps() {
+  return getDirectoryPage(1);
 }
 
-export default function OpportunitiesPage({ members }) {
+export default function OpportunitiesPage({ members, page, pageCount }) {
   return (
     <main className="min-h-screen bg-cover bg-blend-soft-light bg-[url('/backgrounds/faq.svg')]">
       <JoinUsOverview />
-      <MemberDirectory members={members} />
+      <MemberDirectory key={page} members={members} page={page} pageCount={pageCount} />
     </main>
   );
 }

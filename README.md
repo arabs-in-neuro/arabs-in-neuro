@@ -22,7 +22,8 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 ## Member directory
 
 The static build reads the generated public snapshot in `public/member-directory/`
-and includes it in the Join page and its Next.js navigation data.
+and includes only 12 member profiles per page in the Join HTML and Next.js
+navigation data. Subsequent pages use paths such as `/join/page/2/`.
 Run `node scripts/sync-member-directory.mjs` on a private runner before the
 static build. The regular dev and build commands have no Google access
 requirement. Without a snapshot, Join shows an unavailable state.
@@ -70,7 +71,7 @@ or unavailable. Source files, Drive URLs, and credentials stay private.
 Review the snapshot and verify the Join page before requesting production
 approval. Run `npm run build` after a successful sync and include the resulting
 `build/member-directory/` in the approved static release. When refreshing a
-release, replace the previous directory snapshot and remove obsolete photos
-and old build-versioned Join navigation files so removed data stops being
+release, replace the previous directory snapshot and remove obsolete photos,
+numbered pages, and old build-versioned Join navigation files so removed data stops being
 served. Use revalidation or a short cache lifetime for Join HTML, its
 navigation data, and directory assets.

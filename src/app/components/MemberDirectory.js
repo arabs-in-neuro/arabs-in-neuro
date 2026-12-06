@@ -1,4 +1,5 @@
 import { useContext, useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import LanguageContext from "@/context/LanguageContext";
 
 const logo = "/logo/round_logo.png";
@@ -35,7 +36,13 @@ function isBackdropClick(event) {
   return event.clientX < left || event.clientX >= right || event.clientY < top || event.clientY >= bottom;
 }
 
-export default function MemberDirectory({ members }) {
+function directoryPageHref(page) {
+  return `${page === 1 ? "/join/" : `/join/page/${page}/`}#member-directory-title`;
+}
+
+const pageLinkClass = "rounded-md border border-cN400 bg-cWhite px-4 py-2 font-semibold text-cGreenDark hover:bg-cN100 focus-visible:outline-cGreenDark";
+
+export default function MemberDirectory({ members, page, pageCount }) {
   const { currentContent, preferredLanguage } = useContext(LanguageContext);
   const labels = currentContent.memberDirectory;
   const [selected, setSelected] = useState(null);
@@ -55,7 +62,7 @@ export default function MemberDirectory({ members }) {
 
   return (
     <section aria-labelledby="member-directory-title" className="mx-auto max-w-7xl px-5 pb-20 sm:px-10 lg:px-20">
-      <h2 id="member-directory-title" className="mb-7 text-3xl font-extrabold text-cBlack">
+      <h2 id="member-directory-title" className="mb-7 scroll-mt-28 text-3xl font-extrabold text-cBlack">
         {labels.title}
       </h2>
       {!members && <p role="status">{labels.unavailable}</p>}
@@ -85,6 +92,23 @@ export default function MemberDirectory({ members }) {
             </li>
           ))}
         </ul>
+      )}
+      {pageCount > 1 && (
+        <nav aria-label={labels.pagination} className="mt-8 flex flex-wrap items-center justify-center gap-3 text-sm">
+          {page > 1 && (
+            <Link href={directoryPageHref(page - 1)} prefetch={false} rel="prev" className={pageLinkClass}>
+              {labels.previousPage}
+            </Link>
+          )}
+          <p aria-current="page" className="px-2 text-cN800">
+            {labels.pageStatus.replace("{page}", page).replace("{total}", pageCount)}
+          </p>
+          {page < pageCount && (
+            <Link href={directoryPageHref(page + 1)} prefetch={false} rel="next" className={pageLinkClass}>
+              {labels.nextPage}
+            </Link>
+          )}
+        </nav>
       )}
       <dialog
         ref={dialog}

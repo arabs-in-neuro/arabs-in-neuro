@@ -122,9 +122,20 @@ jobs:
           current_join_data="gs://ain.arabsinneuro.org/${join_data[0]#build/}"
           gcloud storage objects update gs://ain.arabsinneuro.org/join/index.html "$current_join_data" \
             --cache-control='no-cache, max-age=0'
-          published_join_data=$(gcloud storage ls 'gs://ain.arabsinneuro.org/_next/data/*/join.json')
+          # Remove pages that disappeared when the directory became shorter.
+          mkdir -p build/join/page
+          gcloud storage rsync --recursive --delete-unmatched-destination-objects build/join/page gs://ain.arabsinneuro.org/join/page
+          shopt -s nullglob
+          paginated_files=(build/join/page/*/index.html "${join_data[0]%/join.json}"/join/page/*.json)
+          if (( ${#paginated_files[@]} )); then
+            gcloud storage objects update "${paginated_files[@]/#build\//gs://ain.arabsinneuro.org/}" \
+              --cache-control='no-cache, max-age=0'
+          fi
+          current_build_prefix="${current_join_data%/join.json}/"
+          published_join_data=$(gcloud storage ls 'gs://ain.arabsinneuro.org/_next/data/**')
           while IFS= read -r object; do
-            if [[ -n "$object" && "$object" != "$current_join_data" ]]; then
+            if [[ "$object" =~ ^gs://ain\.arabsinneuro\.org/_next/data/[^/]+/join(\.json|/page/[0-9]+\.json)$ &&
+                  "$object" != "$current_build_prefix"* ]]; then
               gcloud storage rm "$object"
             fi
           done <<< "$published_join_data"
@@ -150,6 +161,7 @@ jobs:
           join_data=(build/_next/data/*/join.json)
           test "${#join_data[@]}" -eq 1
           test -s "${join_data[0]}"
+          second_page_data="${join_data[0]%/join.json}/join/page/2.json"
 
           check_public() {
             local route=$1 file=$2 status
@@ -173,6 +185,14 @@ jobs:
               :
             elif ! cmp -s "${join_data[0]}" "$temp_dir/page.json"; then
               reason='Public staging returned different Join navigation data than this build.'
+            elif [[ -f "$second_page_data" ]] && ! check_public /join/page/2/ "$temp_dir/join-2.html"; then
+              :
+            elif [[ -f "$second_page_data" ]] && ! cmp -s build/join/page/2/index.html "$temp_dir/join-2.html"; then
+              reason='Public staging returned different directory page 2 HTML than this build.'
+            elif [[ -f "$second_page_data" ]] && ! check_public "/${second_page_data#build/}" "$temp_dir/page-2.json"; then
+              :
+            elif [[ -f "$second_page_data" ]] && ! cmp -s "$second_page_data" "$temp_dir/page-2.json"; then
+              reason='Public staging returned different directory page 2 navigation data than this build.'
             else
               echo 'Staging serves the new Join page and its navigation data.'
               exit 0
