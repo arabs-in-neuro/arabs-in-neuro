@@ -76,7 +76,10 @@ jobs:
           AIN_DIRECTORY_HEADSHOT_FOLDER_ID: ${{ vars.AIN_DIRECTORY_HEADSHOT_FOLDER_ID }}
           AIN_DIRECTORY_TAB: ${{ vars.AIN_DIRECTORY_TAB }}
         run: |
-          test -n "$AIN_DIRECTORY_ACCESS_TOKEN"
+          if [[ -z "$AIN_DIRECTORY_ACCESS_TOKEN" ]]; then
+            echo '::error::The directory reader returned no access token.'
+            exit 1
+          fi
           node scripts/sync-member-directory.mjs
           test -s public/member-directory/members.json
 

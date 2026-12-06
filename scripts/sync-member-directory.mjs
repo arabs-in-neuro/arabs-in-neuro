@@ -94,7 +94,11 @@ async function request(url, operation, options = {}) {
     signal: AbortSignal.timeout(30_000),
   }).catch(() => { throw new Error(`${operation} could not reach Google`); });
   if (!response.ok) {
-    const error = new Error(`${operation} failed (HTTP ${response.status})`);
+    const body = await response.json().catch(() => null);
+    const details = body?.error?.details;
+    const reasons = Array.isArray(details) ? details.map((detail) => detail?.reason) : [];
+    const explanation = reasons.includes("SERVICE_DISABLED") ? " — enable the API in Google Cloud" : "";
+    const error = new Error(`${operation} failed (HTTP ${response.status})${explanation}`);
     error.status = response.status;
     throw error;
   }
@@ -255,8 +259,10 @@ async function sync() {
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   sync().catch((error) => {
     // Avoid logging source rows, credentials, or detailed subprocess output.
-    if (error instanceof SyntaxError) console.error("Google returned an invalid response.");
-    else console.error(error.code ? `Directory sync failed (${error.code}).` : error.message);
+    const message = error instanceof SyntaxError
+      ? "Google returned an invalid response."
+      : error.code ? `Directory sync failed (${error.code}).` : error.message;
+    console.error(process.env.GITHUB_ACTIONS === "true" ? `::error::${message}` : message);
     process.exitCode = 1;
   });
 }
