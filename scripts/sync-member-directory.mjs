@@ -140,7 +140,7 @@ function driveId(link) {
   }
 }
 
-async function copyHeadshot(link, folder, headers, stage) {
+async function copyHeadshot(link, folder, headers, stage, imageCommand) {
   const id = driveId(link);
   if (!id) return "";
   const url = `https://www.googleapis.com/drive/v3/files/${id}`;
@@ -163,7 +163,7 @@ async function copyHeadshot(link, folder, headers, stage) {
     const resized = join(stage, "photo.webp");
     await writeFile(source, Buffer.from(image), { mode: 0o600 });
     try {
-      await run("magick", [
+      await run(imageCommand, [
         "-limit", "memory", "96MiB", "-limit", "map", "192MiB",
         "-limit", "disk", "256MiB", "-limit", "time", "12",
         `${format}:${source}[0]`, "-auto-orient", "-strip", "-resize", "480x480>",
@@ -189,7 +189,11 @@ async function sync() {
   if (!/^[\w-]+$/.test(sheet ?? "") || !/^[\w-]+$/.test(folder ?? "")) {
     throw new Error("Set AIN_DIRECTORY_SHEET_ID and AIN_DIRECTORY_HEADSHOT_FOLDER_ID on the private runner.");
   }
-  await run("magick", ["-version"]).catch(() => { throw new Error("ImageMagick 7 (magick) is required"); });
+  const imageCommand = await run("magick", ["-version"]).then(() => "magick").catch(async () => {
+    const { stdout } = await run("convert", ["-version"]).catch(() => ({ stdout: "" }));
+    if (!stdout.includes("ImageMagick")) throw new Error("ImageMagick (magick or convert) is required");
+    return "convert";
+  });
   const token = await accessToken();
   const headers = { Authorization: `Bearer ${token}` };
   const tab = (process.env.AIN_DIRECTORY_TAB || "Form Responses 1").replaceAll("'", "''");
@@ -216,7 +220,7 @@ async function sync() {
     let fallbacks = 0;
     for (const { member, headshot } of entries) {
       if (!headshot) continue;
-      const photo = await copyHeadshot(headshot, folder, headers, snapshot);
+      const photo = await copyHeadshot(headshot, folder, headers, snapshot, imageCommand);
       if (photo) member.photo = photo;
       else fallbacks++;
     }

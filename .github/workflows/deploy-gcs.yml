@@ -18,7 +18,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '18'
+          node-version: '22'
 
       # 3️⃣ Cache dependencies
       - name: Cache npm modules
@@ -32,6 +32,53 @@ jobs:
       # 4️⃣ Install dependencies
       - name: Install dependencies
         run: npm install
+
+      - name: Check member directory configuration
+        id: directory-config
+        env:
+          AIN_DIRECTORY_SHEET_ID: ${{ vars.AIN_DIRECTORY_SHEET_ID }}
+          AIN_DIRECTORY_HEADSHOT_FOLDER_ID: ${{ vars.AIN_DIRECTORY_HEADSHOT_FOLDER_ID }}
+          AIN_DIRECTORY_READER_ACCOUNT: ${{ vars.AIN_DIRECTORY_READER_ACCOUNT }}
+        run: |
+          if [[ -z "$AIN_DIRECTORY_SHEET_ID$AIN_DIRECTORY_HEADSHOT_FOLDER_ID$AIN_DIRECTORY_READER_ACCOUNT" ]]; then
+            echo '::warning::Member directory sync is disabled. Configure its repository variables to publish profiles to staging.'
+            exit 0
+          fi
+          if [[ -z "$AIN_DIRECTORY_SHEET_ID" || -z "$AIN_DIRECTORY_HEADSHOT_FOLDER_ID" || -z "$AIN_DIRECTORY_READER_ACCOUNT" ]]; then
+            echo '::error::Set all three member directory variables before enabling the staging sync.'
+            exit 1
+          fi
+          echo 'enabled=true' >> "$GITHUB_OUTPUT"
+
+      - name: Install directory image tools
+        if: steps.directory-config.outputs.enabled == 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends imagemagick
+
+      - name: Authenticate as the directory reader
+        if: steps.directory-config.outputs.enabled == 'true'
+        id: directory-auth
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+          service_account: ${{ vars.AIN_DIRECTORY_READER_ACCOUNT }}
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/spreadsheets.readonly,https://www.googleapis.com/auth/drive.readonly
+          create_credentials_file: false
+          export_environment_variables: false
+
+      - name: Generate public member directory
+        if: steps.directory-config.outputs.enabled == 'true'
+        env:
+          AIN_DIRECTORY_ACCESS_TOKEN: ${{ steps.directory-auth.outputs.access_token }}
+          AIN_DIRECTORY_SHEET_ID: ${{ vars.AIN_DIRECTORY_SHEET_ID }}
+          AIN_DIRECTORY_HEADSHOT_FOLDER_ID: ${{ vars.AIN_DIRECTORY_HEADSHOT_FOLDER_ID }}
+          AIN_DIRECTORY_TAB: ${{ vars.AIN_DIRECTORY_TAB }}
+        run: |
+          test -n "$AIN_DIRECTORY_ACCESS_TOKEN"
+          node scripts/sync-member-directory.mjs
+          test -s public/member-directory/members.json
 
       # 5️⃣ Build and export Next.js static site
       - name: Build and export site
@@ -55,6 +102,13 @@ jobs:
           gsutil -m rsync -r build gs://ain.arabsinneuro.org
           # Only remove deleted files if previous sync succeeded
           gsutil -m rsync -d build gs://ain.arabsinneuro.org || echo "Skipping deletion due to failure"
+
+      - name: Remove obsolete directory files and revalidate cached copies
+        if: steps.directory-config.outputs.enabled == 'true'
+        run: |
+          test -s build/member-directory/members.json
+          gcloud storage rsync --recursive --delete-unmatched-destination-objects build/member-directory gs://ain.arabsinneuro.org/member-directory
+          gcloud storage objects update 'gs://ain.arabsinneuro.org/member-directory/**' --cache-control='no-cache, max-age=0'
 
       # 9️⃣ Set Cache-Control headers
       - name: Set Cache-Control headers

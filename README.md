@@ -26,8 +26,8 @@ Run `node scripts/sync-member-directory.mjs` on a private runner before the
 static build. The regular dev and build commands have no Google access
 requirement. Without a snapshot, Join shows an unavailable state.
 
-The sync runner needs Node.js 20+ and ImageMagick 7 (`magick` with WebP
-support). Configure these variables on the runner:
+The sync runner needs Node.js 20+ and ImageMagick (`magick` or `convert` with
+WebP support). Configure these variables on the runner:
 
 | Variable | Purpose |
 | --- | --- |
@@ -43,6 +43,22 @@ on the reader service account only. The script requests a short-lived token
 with Sheets and Drive read-only scopes. Keep the two sources restricted.
 An approved private runner with equivalent authentication can supply a
 short-lived scoped token through `AIN_DIRECTORY_ACCESS_TOKEN`.
+
+### Staging on GitHub Actions
+
+Set `AIN_DIRECTORY_SHEET_ID`, `AIN_DIRECTORY_HEADSHOT_FOLDER_ID`, and
+`AIN_DIRECTORY_READER_ACCOUNT` under **Settings → Secrets and variables →
+Actions → Variables**. Set `AIN_DIRECTORY_TAB` there only if the tab was
+renamed. With no directory variables, staging builds without a snapshot and
+logs a warning. Once configured, a failed sync stops deployment.
+
+In Google Cloud IAM, grant the identity behind the existing staging
+`GCP_SA_KEY` secret `roles/iam.serviceAccountTokenCreator` on the directory
+reader account only. The workflow uses this grant to obtain a short-lived
+read-only Sheets and Drive token. No new key is needed. The reader needs
+Viewer access to the restricted sheet and Drive folder. After configuration,
+rerun the staging workflow and check that `/member-directory/members.json`
+and `/join/` both load. Production sync is configured separately.
 
 The snapshot includes only directory fields. An email is included only when
 its public-display answer is Yes. Headshot links must point to raster files
