@@ -94,6 +94,15 @@
     "joinMemberDatabase": "Join AiN Member Database",
     "ainMemberDescription": "Welcome to the AiN Member Database, a platform designed to connect members of the Arabs in Neuro (AiN) community. This open-access, public directory features Arab neuroscientists and provides opportunities for networking, speaking engagements, job discovery, mentorship, and global collaborations."
   },
+  "memberDirectory": {
+    "title": "Member directory",
+    "loading": "Loading member profiles…",
+    "unavailable": "The member directory is currently unavailable.",
+    "empty": "No member profiles are available yet.",
+    "website": "Website",
+    "availableTo": "Available to:",
+    "close": "Close profile"
+  },
   "faq": {
     "faqsSection": "FAQs Section",
     "beyondAnswers": "Beyond answers, FAQs are solutions delicately woven in the fabric of simplicity.",
