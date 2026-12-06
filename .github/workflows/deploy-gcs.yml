@@ -120,3 +120,46 @@ jobs:
           gsutil -m setmeta -h "Cache-Control:public,max-age=31536000,immutable" gs://ain.arabsinneuro.org/_next/static/**
           # Do not cache index.html
           gsutil setmeta -h "Cache-Control:no-cache, max-age=0" gs://ain.arabsinneuro.org/index.html
+
+      - name: Check the deployed Join page and directory
+        if: steps.directory-config.outputs.enabled == 'true'
+        run: |
+          temp_dir=$(mktemp -d)
+          trap 'rm -rf "$temp_dir"' EXIT
+          if ! gcloud storage cat gs://ain.arabsinneuro.org/member-directory/members.json > "$temp_dir/bucket.json" ||
+             ! cmp -s build/member-directory/members.json "$temp_dir/bucket.json"; then
+            echo '::error::The staging bucket does not contain the directory snapshot from this build.'
+            exit 1
+          fi
+
+          check_public() {
+            local route=$1 file=$2 status
+            status=$(curl --silent --show-error --location --max-time 20 --output "$file" \
+              --write-out '%{http_code}' "http://ain.arabsinneuro.org$route") || {
+                reason="Could not reach public staging at $route."
+                return 1
+              }
+            if [[ "$status" != 200 ]]; then
+              reason="Public staging $route returned HTTP $status."
+              return 1
+            fi
+          }
+
+          for attempt in 1 2 3; do
+            if ! check_public /member-directory/members.json "$temp_dir/public.json"; then
+              : # check_public sets the failure reason.
+            elif ! cmp -s "$temp_dir/bucket.json" "$temp_dir/public.json"; then
+              reason='Public staging returned a different directory snapshot than the staging bucket.'
+            elif ! check_public /join/ "$temp_dir/join.html"; then
+              :
+            elif ! grep -q 'member-directory-title' "$temp_dir/join.html"; then
+              reason='Public staging Join does not contain the member directory markup.'
+            else
+              echo 'Staging Join and its directory snapshot are publicly reachable.'
+              exit 0
+            fi
+            printf '%s\n' "$reason"
+            if [[ "$attempt" != 3 ]]; then sleep 10; fi
+          done
+          printf '::error::%s\n' "$reason"
+          exit 1
