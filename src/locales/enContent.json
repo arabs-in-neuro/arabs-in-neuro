@@ -2,12 +2,15 @@
   "navbar": {
     "home": "Home",
     "about": "About",
-    "isnSchool": "ISN School",
-    "courses": "ICN School",
+    "schools": "Schools",
+    "isnSchool": "Ibn Sina Neurotech",
+    "courses": "Introduction to Computational Neuroscience",
     "faq": "FAQ",
     "team": "Team",
-    "opportunities": "Join Us",
-    "donate": "Donate"
+    "opportunities": "Members",
+    "donate": "Donate",
+    "contact": "Contact",
+    "navigation": "Navigation menu"
   },
   "home": {
     "arabsInNeuroscience": "Arabs In Neuroscience",

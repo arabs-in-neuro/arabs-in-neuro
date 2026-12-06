@@ -2,12 +2,15 @@
   "navbar": {
     "home": "الصفحة الرئيسية",
     "about": "حول",
-    "isnSchool": "مدرسة ISN",
-    "courses": "مدرسة ICN",
+    "schools": "المدارس",
+    "isnSchool": "ابن سينا لتكنولوجيا الأعصاب",
+    "courses": "مقدمة في علوم الأعصاب الحاسوبية",
     "faq": "الأسئلة",
     "team": "الفريق",
-    "opportunities": "انضم إلينا",
-    "donate": "تبرع"
+    "opportunities": "الأعضاء",
+    "donate": "تبرع",
+    "contact": "اتصل بنا",
+    "navigation": "قائمة التنقل"
   },
   "home": {
     "arabsInNeuroscience": "العرب في علوم الأعصاب",
