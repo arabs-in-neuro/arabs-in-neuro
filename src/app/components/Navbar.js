@@ -1,97 +1,174 @@
-import { useState, useContext, useEffect } from "react";
+import { useContext, useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/router";
 import LanguageContext from "../../context/LanguageContext";
 import LanguageSwitcher from "./LanguageSwitcher";
-import { useRouter } from 'next/router';
 
-function Navbar({ setPreferredLanguage }) {
-  const languageContext = useContext(LanguageContext);
-  const { preferredLanguage, currentContent } = languageContext;
+const desktopItem = "rounded px-3 py-2 shadow hover:bg-cN200 hover:text-cRed focus-visible:outline-cGreenDark lg:px-4";
+const mobileItem = "block w-full rounded px-4 py-2 text-start hover:underline focus-visible:outline-cGreenDark";
 
-  const [isOpen, setIsOpen] = useState(false);
+function activeStyle(active) {
+  return active ? "bg-cRed text-cWhite" : "text-cBlack";
+}
 
-  const links = [
-    { href: "/about", label: currentContent.navbar.about },
-    { href: "/school/isn", label: currentContent.navbar.isnSchool},
-    { href: "/school", label: currentContent.navbar.courses },
-    { href: "/faq", label: currentContent.navbar.faq },
-    { href: "/join", label: currentContent.navbar.opportunities },
-    { href: "/donate", label: currentContent.navbar.donate },
-  ];
+function SchoolsMenu({ label, links, pathname, mobile = false, onNavigate }) {
+  const [hovered, setHovered] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+  const group = useRef(null);
+  const trigger = useRef(null);
+  const menuId = useId();
+  const isOpen = hovered || expanded;
 
-  const router = useRouter();
+  function close() {
+    setHovered(false);
+    setExpanded(false);
+  }
 
-  const isActive = (href) => {
-    if (href.includes('/details')) {
-      return router.pathname.includes('/details');
-    } else if (href.includes('/school/isn')) {
-        return router.pathname.includes('/school/isn');
+  useEffect(() => {
+    if (!isOpen) return;
+    function dismissOutside(event) {
+      if (!group.current.contains(event.target)) close();
     }
-    return router.pathname === href;
-  };
+    document.addEventListener("pointerdown", dismissOutside);
+    return () => document.removeEventListener("pointerdown", dismissOutside);
+  }, [isOpen]);
+
+  useEffect(close, [pathname]);
 
   return (
-    <nav className="fixed top-0 left-0 z-50 w-full p-5 bg-cWhite text-black shadow-md">
-      <div className="flex items-center justify-between">
-        <Link href="/">
-          <img
-            src="/logo/banner.png"
-            alt="Logo"
-            className="h-12 w-auto cursor-pointer"
-          />
-        </Link>
-
-        <div className="flex items-center">
-          <div className="hidden md:flex">
-            {links.map((link) => (
+    <div
+      ref={group}
+      className="relative"
+      onPointerEnter={(event) => { if (!mobile && event.pointerType === "mouse") setHovered(true); }}
+      onPointerLeave={(event) => {
+        if (event.pointerType === "mouse" && !group.current.contains(document.activeElement)) setHovered(false);
+      }}
+      onBlur={(event) => { if (!group.current.contains(event.relatedTarget)) close(); }}
+      onKeyDown={(event) => {
+        if (event.key !== "Escape" || !isOpen) return;
+        event.stopPropagation();
+        close();
+        trigger.current.focus();
+      }}
+    >
+      <button
+        ref={trigger}
+        type="button"
+        aria-expanded={isOpen}
+        aria-controls={menuId}
+        className={`${mobile ? mobileItem : desktopItem} ${activeStyle(links.some((link) => link.active))} inline-flex items-center gap-2`}
+        onClick={() => {
+          if (expanded) close();
+          else setExpanded(true);
+        }}
+      >
+        {label}
+        <span aria-hidden="true" className={`h-2 w-2 border-b-2 border-r-2 ${isOpen ? "rotate-[225deg]" : "rotate-45"}`} />
+      </button>
+      <div id={menuId} hidden={!isOpen} className={mobile ? "px-3 pb-2 pt-1" : "absolute start-0 top-full z-10 w-72 pt-1"}>
+        <ul className="rounded-md border border-cN200 bg-cWhite p-1 shadow-lg">
+          {links.map(({ href, label: school, active }) => (
+            <li key={href}>
               <Link
-                key={link.href}
-                href={link.href}
-                className={`mx-2 px-4 py-2 rounded shadow hover:bg-cN200 hover:text-cRed hover:no-underline ${
-                  isActive(link.href) ? 'text-cWhite' : 'text-cBlack'
-                } ${
-                  isActive(link.href) ? 'bg-cRed' : 'bg-cWhite'
-                }`}
+                href={href}
+                aria-current={pathname === href ? "page" : undefined}
+                className={`${mobileItem} ${activeStyle(active)} ${active ? "hover:bg-cRedDark" : "hover:bg-cN100"}`}
+                onClick={() => {
+                  close();
+                  onNavigate?.();
+                }}
               >
-                {link.label}
+                {school}
               </Link>
-            ))}
-          </div>
-
-          <Link key="/contact" href="/contact">
-            <div className="mx-1 cursor-pointer px-2 py-2 bg-cRed rounded-full shadow-sm hover:bg-cRedLight">
-              <img src="/icons/phone.svg" alt="phone" />
-            </div>
-          </Link> 
-          
-
-          <LanguageSwitcher
-            setPreferredLanguage={setPreferredLanguage}
-            preferredLanguage={preferredLanguage}
-          />
-
-          {/* Mobile Menu Button */}
-          <button className="md:hidden ml-2" onClick={() => setIsOpen(!isOpen)}>
-            ☰
-          </button>
-        </div>
-      </div>
-
-      {isOpen && (
-        <div className="md:hidden w-full bg-cN200 mt-2 rounded">
-          {links.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className="block px-4 py-2 hover:underline"
-            >
-              {link.label}
-            </Link>
+            </li>
           ))}
-        </div>
-      )}
-    </nav>
+        </ul>
+      </div>
+    </div>
   );
 }
 
-export default Navbar;
+export default function Navbar({ setPreferredLanguage }) {
+  const { preferredLanguage, currentContent } = useContext(LanguageContext);
+  const labels = currentContent.navbar;
+  const [isOpen, setIsOpen] = useState(false);
+  const mobileTrigger = useRef(null);
+  const { pathname, asPath } = useRouter();
+
+  useEffect(() => { setIsOpen(false); }, [asPath]);
+
+  const isnActive = pathname === "/school/isn" || pathname.startsWith("/school/isn/");
+  const schoolLinks = [
+    { href: "/school/isn", label: labels.isnSchool, active: isnActive },
+    { href: "/school", label: labels.courses, active: !isnActive && (pathname === "/school" || pathname.startsWith("/school/")) },
+  ];
+  const links = [
+    { href: "/about", label: labels.about },
+    { schools: true },
+    { href: "/join", label: labels.opportunities },
+    { href: "/donate", label: labels.donate },
+  ];
+
+  function renderLinks(mobile) {
+    return links.map(({ href, label, schools }) => {
+      if (schools) {
+        return <SchoolsMenu key="schools" label={labels.schools} links={schoolLinks} pathname={pathname} mobile={mobile} onNavigate={mobile ? () => setIsOpen(false) : undefined} />;
+      }
+      const active = pathname === href || (href === "/join" && pathname.startsWith("/join/"));
+      return (
+        <Link
+          key={href}
+          href={href}
+          aria-current={pathname === href ? "page" : undefined}
+          className={`${mobile ? mobileItem : desktopItem} ${activeStyle(active)}`}
+          onClick={mobile ? () => setIsOpen(false) : undefined}
+        >
+          {label}
+        </Link>
+      );
+    });
+  }
+
+  return (
+    <nav className="fixed top-0 left-0 z-50 w-full bg-cWhite p-5 text-black shadow-md">
+      <div className="flex items-center justify-between">
+        <Link href="/" onClick={() => setIsOpen(false)}>
+          <img src="/logo/banner.png" alt={labels.home} className="h-12 w-auto max-w-[40vw] object-contain md:max-w-none" />
+        </Link>
+        <div className="flex items-center">
+          <div className="hidden items-center gap-2 md:flex lg:gap-4">
+            {renderLinks(false)}
+          </div>
+          <Link href="/contact" onClick={() => setIsOpen(false)} className="mx-1 rounded-full bg-cRed px-2 py-2 shadow-sm hover:bg-cRedLight">
+            <img src="/icons/phone.svg" alt={labels.contact} />
+          </Link>
+          <LanguageSwitcher setPreferredLanguage={setPreferredLanguage} preferredLanguage={preferredLanguage} />
+          <button
+            ref={mobileTrigger}
+            type="button"
+            aria-label={labels.navigation}
+            aria-expanded={isOpen}
+            aria-controls="mobile-navigation"
+            className="ms-2 p-1 md:hidden"
+            onClick={() => setIsOpen(!isOpen)}
+          >
+            <span aria-hidden="true">☰</span>
+          </button>
+        </div>
+      </div>
+      <div
+        id="mobile-navigation"
+        hidden={!isOpen}
+        className="mt-2 max-h-[calc(100dvh_-_6rem)] w-full overflow-y-auto rounded bg-cN200 md:hidden"
+        onKeyDown={(event) => {
+          if (event.key === "Escape") {
+            setIsOpen(false);
+            mobileTrigger.current.focus();
+          }
+        }}
+      >
+        {isOpen && renderLinks(true)}
+      </div>
+    </nav>
+  );
+}

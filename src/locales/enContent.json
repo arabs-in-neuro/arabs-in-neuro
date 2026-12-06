@@ -2,12 +2,15 @@
   "navbar": {
     "home": "Home",
     "about": "About",
-    "isnSchool": "ISN School",
-    "courses": "ICN School",
+    "schools": "Schools",
+    "isnSchool": "Ibn Sina Neurotech",
+    "courses": "Introduction to Computational Neuroscience",
     "faq": "FAQ",
     "team": "Team",
-    "opportunities": "Join Us",
-    "donate": "Donate"
+    "opportunities": "Members",
+    "donate": "Donate",
+    "contact": "Contact",
+    "navigation": "Navigation menu"
   },
   "home": {
     "arabsInNeuroscience": "Arabs In Neuroscience",
@@ -93,6 +96,30 @@
     "ainMembership": "AiN Membership",
     "joinMemberDatabase": "Join AiN Member Database",
     "ainMemberDescription": "Welcome to the AiN Member Database, a platform designed to connect members of the Arabs in Neuro (AiN) community. This open-access, public directory features Arab neuroscientists and provides opportunities for networking, speaking engagements, job discovery, mentorship, and global collaborations."
+  },
+  "memberDirectory": {
+    "academicStage": "Academic stage",
+    "contactReasons": "Available for",
+    "membersStrong": "AiN is {total} members strong",
+    "mapDescription": "Pins show approximate locations for members whose residence could be matched.",
+    "field": "Field",
+    "keywords": "Keywords",
+    "search": "Search members",
+    "searchLabel": "Search by name, field, or keyword",
+    "backToDirectory": "Back to the member directory",
+    "searchResults": "Showing {shown} of {total} matches.",
+    "noResults": "No members match your search.",
+    "moreResults": "Show more results",
+    "pagination": "Member directory pages",
+    "previousPage": "Previous",
+    "nextPage": "Next",
+    "pageStatus": "Page {page} of {total}",
+    "title": "Member directory",
+    "unavailable": "The member directory is currently unavailable.",
+    "empty": "No member profiles are available yet.",
+    "website": "Website",
+    "availableTo": "Available for:",
+    "close": "Close profile"
   },
   "faq": {
     "faqsSection": "FAQs Section",

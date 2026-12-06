@@ -33,3 +33,8 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Generated public member-directory snapshot
+/public/member-directory/
+/.ain-directory-*/
+/public/.member-directory-lock/
