@@ -29,36 +29,12 @@ function MemberName({ member }) {
   );
 }
 
-export default function MemberDirectory() {
+export default function MemberDirectory({ members }) {
   const { currentContent, preferredLanguage } = useContext(LanguageContext);
   const labels = currentContent.memberDirectory;
-  const [members, setMembers] = useState(null);
-  const [failed, setFailed] = useState(false);
   const [selected, setSelected] = useState(null);
   const dialog = useRef(null);
   const opener = useRef(null);
-
-  useEffect(() => {
-    const controller = new AbortController();
-
-    async function loadMembers() {
-      try {
-        const response = await fetch("/member-directory/members.json", {
-          signal: controller.signal,
-          cache: "no-cache",
-        });
-        if (!response.ok) throw new Error("Directory unavailable");
-        const data = await response.json();
-        if (!Array.isArray(data)) throw new Error("Invalid directory");
-        if (!controller.signal.aborted) setMembers(data);
-      } catch {
-        if (!controller.signal.aborted) setFailed(true);
-      }
-    }
-
-    loadMembers();
-    return () => controller.abort();
-  }, []);
 
   useEffect(() => {
     if (selected && !dialog.current.open) dialog.current.showModal();
@@ -74,8 +50,7 @@ export default function MemberDirectory() {
       <h2 id="member-directory-title" className="mb-7 text-3xl font-extrabold text-cBlack">
         {labels.title}
       </h2>
-      {failed && <p role="status">{labels.unavailable}</p>}
-      {!failed && !members && <p role="status">{labels.loading}</p>}
+      {!members && <p role="status">{labels.unavailable}</p>}
       {members?.length === 0 && <p role="status">{labels.empty}</p>}
       {!!members?.length && (
         <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">

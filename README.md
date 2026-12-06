@@ -21,7 +21,8 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 
 ## Member directory
 
-`/join/` reads a generated public snapshot from `public/member-directory/`.
+The static build reads the generated public snapshot in `public/member-directory/`
+and includes it in the Join page and its Next.js navigation data.
 Run `node scripts/sync-member-directory.mjs` on a private runner before the
 static build. The regular dev and build commands have no Google access
 requirement. Without a snapshot, Join shows an unavailable state.
@@ -57,8 +58,8 @@ In Google Cloud IAM, grant the identity behind the existing staging
 reader account only. The workflow uses this grant to obtain a short-lived
 read-only Sheets and Drive token. No new key is needed. The reader needs
 Viewer access to the restricted sheet and Drive folder. After configuration,
-rerun the staging workflow and check that `/member-directory/members.json`
-and `/join/` both load. Production sync is configured separately.
+rerun the staging workflow and check that `/join/` shows the member cards.
+Production sync is configured separately.
 
 The snapshot includes only directory fields. An email is included only when
 its public-display answer is Yes. Headshot links must point to raster files
@@ -70,5 +71,6 @@ Review the snapshot and verify the Join page before requesting production
 approval. Run `npm run build` after a successful sync and include the resulting
 `build/member-directory/` in the approved static release. When refreshing a
 release, replace the previous directory snapshot and remove obsolete photos
-from that prefix so removed headshots stop being served. Use revalidation or
-a short cache lifetime for the directory JSON and photos.
+and old build-versioned Join navigation files so removed data stops being
+served. Use revalidation or a short cache lifetime for Join HTML, its
+navigation data, and directory assets.

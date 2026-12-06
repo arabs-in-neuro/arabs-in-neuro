@@ -96,7 +96,6 @@
   },
   "memberDirectory": {
     "title": "Member directory",
-    "loading": "Loading member profiles…",
     "unavailable": "The member directory is currently unavailable.",
     "empty": "No member profiles are available yet.",
     "website": "Website",

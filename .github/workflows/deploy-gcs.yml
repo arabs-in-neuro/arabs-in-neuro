@@ -5,6 +5,10 @@ on:
     branches:
       - dev  # Trigger on dev branch
 
+concurrency:
+  group: deploy-staging
+  cancel-in-progress: false
+
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
@@ -112,6 +116,18 @@ jobs:
           test -s build/member-directory/members.json
           gcloud storage rsync --recursive --delete-unmatched-destination-objects build/member-directory gs://ain.arabsinneuro.org/member-directory
           gcloud storage objects update 'gs://ain.arabsinneuro.org/member-directory/**' --cache-control='no-cache, max-age=0'
+          join_data=(build/_next/data/*/join.json)
+          test "${#join_data[@]}" -eq 1
+          test -s "${join_data[0]}"
+          current_join_data="gs://ain.arabsinneuro.org/${join_data[0]#build/}"
+          gcloud storage objects update gs://ain.arabsinneuro.org/join/index.html "$current_join_data" \
+            --cache-control='no-cache, max-age=0'
+          published_join_data=$(gcloud storage ls 'gs://ain.arabsinneuro.org/_next/data/*/join.json')
+          while IFS= read -r object; do
+            if [[ -n "$object" && "$object" != "$current_join_data" ]]; then
+              gcloud storage rm "$object"
+            fi
+          done <<< "$published_join_data"
 
       # 9️⃣ Set Cache-Control headers
       - name: Set Cache-Control headers
@@ -131,6 +147,9 @@ jobs:
             echo '::error::The staging bucket does not contain the directory snapshot from this build.'
             exit 1
           fi
+          join_data=(build/_next/data/*/join.json)
+          test "${#join_data[@]}" -eq 1
+          test -s "${join_data[0]}"
 
           check_public() {
             local route=$1 file=$2 status
@@ -146,16 +165,16 @@ jobs:
           }
 
           for attempt in 1 2 3; do
-            if ! check_public /member-directory/members.json "$temp_dir/public.json"; then
+            if ! check_public /join/ "$temp_dir/join.html"; then
               : # check_public sets the failure reason.
-            elif ! cmp -s "$temp_dir/bucket.json" "$temp_dir/public.json"; then
-              reason='Public staging returned a different directory snapshot than the staging bucket.'
-            elif ! check_public /join/ "$temp_dir/join.html"; then
+            elif ! cmp -s build/join/index.html "$temp_dir/join.html"; then
+              reason='Public staging returned a different Join page than the one built for this deploy.'
+            elif ! check_public "/${join_data[0]#build/}" "$temp_dir/page.json"; then
               :
-            elif ! grep -q 'member-directory-title' "$temp_dir/join.html"; then
-              reason='Public staging Join does not contain the member directory markup.'
+            elif ! cmp -s "${join_data[0]}" "$temp_dir/page.json"; then
+              reason='Public staging returned different Join navigation data than this build.'
             else
-              echo 'Staging Join and its directory snapshot are publicly reachable.'
+              echo 'Staging serves the new Join page and its navigation data.'
               exit 0
             fi
             printf '%s\n' "$reason"
