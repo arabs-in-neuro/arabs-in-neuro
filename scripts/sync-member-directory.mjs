@@ -4,6 +4,7 @@ import { mkdir, mkdtemp, rename, rm, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
+import { buildMemberMap } from "./member-directory-map.mjs";
 
 const run = promisify(execFile);
 const fields = {
@@ -13,6 +14,8 @@ const fields = {
   affiliation: "Institution / Organizational Affiliation",
   researchFields: "Field(s) of Neuroscience",
   keywords: "Research Interests / Topic Keywords (up to 5)",
+  location: "Current Location of Residence",
+  options: "Options",
   bio: "Profile Bio: Please write a short bio (up to 100 words) for your AiN Member Profile.",
   website: "Website (optional)",
   availableTo: "Can others contact you for the following?",
@@ -71,10 +74,21 @@ export function projectMembers([header = [], ...rows]) {
     return [key, index];
   }));
 
+  const optedOutEmails = new Set();
+  const optedOutNamesWithoutEmail = new Set();
+  for (const row of rows) {
+    // Both choices in Options withdraw permission to publish the response.
+    if (!clean(row[columns.options])) continue;
+    const email = normalize(row[columns.email]);
+    if (email) optedOutEmails.add(email);
+    else optedOutNamesWithoutEmail.add(normalize(row[columns.name]));
+  }
+
   return rows.flatMap((row, index) => {
     const value = (key) => clean(row[columns[key]]);
     const name = value("name");
-    if (!name) return [];
+    if (!name || value("options") || optedOutEmails.has(normalize(value("email"))) ||
+        optedOutNamesWithoutEmail.has(normalize(name))) return [];
 
     const member = {
       id: String(index + 2),
@@ -91,7 +105,7 @@ export function projectMembers([header = [], ...rows]) {
     const email = publicEmail(value("email"), value("emailConsent"));
     if (email) member.email = email;
 
-    return [{ member, headshot: value("headshot") }];
+    return [{ member, headshot: value("headshot"), location: value("location") }];
   });
 }
 
@@ -209,7 +223,7 @@ async function sync() {
   const token = await accessToken();
   const headers = { Authorization: `Bearer ${token}` };
   const tab = (process.env.AIN_DIRECTORY_TAB || "Form Responses 1").replaceAll("'", "''");
-  const sheetsUrl = `https://sheets.googleapis.com/v4/spreadsheets/${sheet}/values/${encodeURIComponent(`'${tab}'!A:T`)}`;
+  const sheetsUrl = `https://sheets.googleapis.com/v4/spreadsheets/${sheet}/values/${encodeURIComponent(`'${tab}'`)}`;
   const { values } = await request(sheetsUrl, "Read the member sheet", { headers }).then((response) => response.json());
   const folderMetadata = await request(
     `https://www.googleapis.com/drive/v3/files/${folder}?fields=mimeType,trashed&supportsAllDrives=true`,
@@ -237,6 +251,8 @@ async function sync() {
       else fallbacks++;
     }
     await writeFile(join(snapshot, "members.json"), JSON.stringify(entries.map(({ member }) => member)), { flag: "wx" });
+    const map = buildMemberMap(entries.map(({ location }) => location));
+    await writeFile(join(snapshot, "map.json"), JSON.stringify(map), { flag: "wx" });
 
     await mkdir(lock);
     try {
@@ -258,7 +274,7 @@ async function sync() {
     } finally {
       await rm(lock, { recursive: true, force: true });
     }
-    console.log(`Generated ${entries.length} public profiles. ${fallbacks} supplied headshots used the logo fallback.`);
+    console.log(`Generated ${entries.length} public profiles and ${map.pins.length} map pins. ${fallbacks} supplied headshots used the logo fallback.`);
   } finally {
     if (!restoreFailed) await rm(stage, { recursive: true, force: true });
   }

@@ -3,18 +3,23 @@ import { join } from "node:path";
 
 const pageSize = 12;
 
-async function readMembers() {
-  const snapshotPath = join(process.cwd(), "public/member-directory/members.json");
-  let snapshot;
+async function readSnapshot(file) {
   try {
-    snapshot = await readFile(snapshotPath, "utf8");
+    return JSON.parse(await readFile(join(process.cwd(), "public/member-directory", file), "utf8"));
   } catch (error) {
     if (error.code === "ENOENT") return null;
     throw error;
   }
-  const members = JSON.parse(snapshot);
-  if (!Array.isArray(members)) throw new Error("Invalid member directory snapshot");
+}
+
+async function readMembers() {
+  const members = await readSnapshot("members.json");
+  if (members !== null && !Array.isArray(members)) throw new Error("Invalid member directory snapshot");
   return members;
+}
+
+export function getMemberMap() {
+  return readSnapshot("map.json");
 }
 
 function countPages(members) {
@@ -38,17 +43,20 @@ export async function getDirectoryPage(page) {
       members: members ? members.slice((page - 1) * pageSize, page * pageSize) : null,
       page,
       pageCount,
+      memberMap: page === 1 && members ? await getMemberMap() : null,
     },
   };
 }
 
 export async function getDirectorySearchIndex() {
   const members = await readMembers();
-  return members?.map(({ id, name, researchFields = [], keywords = [] }, index) => ({
+  return members?.map(({ id, name, researchFields = [], keywords = [], position = "", availableTo = [] }, index) => ({
     id,
     name,
     researchFields,
     keywords,
+    position,
+    availableTo,
     page: Math.floor(index / pageSize) + 1,
   })) ?? null;
 }

@@ -37,6 +37,9 @@ jobs:
       - name: Install dependencies
         run: npm install
 
+      - name: Verify member directory privacy rules
+        run: node --test scripts/member-directory.test.mjs
+
       - name: Check member directory configuration
         id: directory-config
         env:
@@ -86,6 +89,7 @@ jobs:
           fi
           node scripts/sync-member-directory.mjs
           test -s public/member-directory/members.json
+          test -s public/member-directory/map.json
 
       # 5️⃣ Build and export Next.js static site
       - name: Build and export site
@@ -185,6 +189,7 @@ jobs:
                check_public "/${join_data[0]#build/}" "${join_data[0]}" &&
                check_public /join/search/ build/join/search/index.html &&
                check_public "/${search_data#build/}" "$search_data" &&
+               check_public /assets/members/world-map.webp build/assets/members/world-map.webp &&
                { [[ ! -f "$second_page_data" ]] ||
                  { check_public /join/page/2/ build/join/page/2/index.html &&
                    check_public "/${second_page_data#build/}" "$second_page_data"; }; }; then

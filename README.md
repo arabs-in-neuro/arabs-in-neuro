@@ -24,8 +24,9 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 The static build reads the generated public snapshot in `public/member-directory/`
 and includes only 12 member profiles per page in the Join HTML and Next.js
 navigation data. Subsequent pages use paths such as `/join/page/2/`.
-The separate search page includes only member names, fields, keywords, and
-the page and card identifiers needed to locate matching profiles.
+The separate search page includes member names, fields, keywords, academic
+stages, contact reasons, and the page and card identifiers needed to locate
+matching profiles. Visitors can select multiple stages or contact reasons.
 Run `node scripts/sync-member-directory.mjs` on a private runner before the
 static build. The regular dev and build commands have no Google access
 requirement. Without a snapshot, Join shows an unavailable state.
@@ -63,6 +64,18 @@ read-only Sheets and Drive token. No new key is needed. The reader needs
 Viewer access to the restricted sheet and Drive folder. After configuration,
 rerun the staging workflow and check that `/join/` shows the member cards.
 Production sync is configured separately.
+
+The sync requires the response sheet's `Options` column. Either checkbox
+choice, or any other nonempty value there, keeps that response out of all
+website files. Other responses with the same email are also excluded. This
+does not delete the source response from the private Google Sheet.
+
+The map groups public members by recognizable cities or countries using
+offline reference data. It keeps the public member count even when a location
+cannot be matched. The public map contains aggregate pins and labels. The
+sync never exports the raw residence responses or sends them to a lookup service.
+The world outline is from Natural Earth (public domain). The location references
+are GeoNames via all-the-cities (CC BY 4.0) and mledoze/countries (ODbL 1.0).
 
 The snapshot includes only directory fields. An email is included only when
 its public-display answer is Yes. Headshot links must point to raster files
