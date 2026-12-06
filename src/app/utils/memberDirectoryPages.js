@@ -41,3 +41,14 @@ export async function getDirectoryPage(page) {
     },
   };
 }
+
+export async function getDirectorySearchIndex() {
+  const members = await readMembers();
+  return members?.map(({ id, name, researchFields = [], keywords = [] }, index) => ({
+    id,
+    name,
+    researchFields,
+    keywords,
+    page: Math.floor(index / pageSize) + 1,
+  })) ?? null;
+}

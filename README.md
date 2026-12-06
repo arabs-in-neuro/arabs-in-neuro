@@ -24,6 +24,8 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 The static build reads the generated public snapshot in `public/member-directory/`
 and includes only 12 member profiles per page in the Join HTML and Next.js
 navigation data. Subsequent pages use paths such as `/join/page/2/`.
+The separate search page includes only member names, fields, keywords, and
+the page and card identifiers needed to locate matching profiles.
 Run `node scripts/sync-member-directory.mjs` on a private runner before the
 static build. The regular dev and build commands have no Google access
 requirement. Without a snapshot, Join shows an unavailable state.

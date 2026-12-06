@@ -126,15 +126,14 @@ jobs:
           mkdir -p build/join/page
           gcloud storage rsync --recursive --delete-unmatched-destination-objects build/join/page gs://ain.arabsinneuro.org/join/page
           shopt -s nullglob
-          paginated_files=(build/join/page/*/index.html "${join_data[0]%/join.json}"/join/page/*.json)
-          if (( ${#paginated_files[@]} )); then
-            gcloud storage objects update "${paginated_files[@]/#build\//gs://ain.arabsinneuro.org/}" \
-              --cache-control='no-cache, max-age=0'
-          fi
+          directory_pages=(build/join/search/index.html "${join_data[0]%/join.json}/join/search.json"
+            build/join/page/*/index.html "${join_data[0]%/join.json}"/join/page/*.json)
+          gcloud storage objects update "${directory_pages[@]/#build\//gs://ain.arabsinneuro.org/}" \
+            --cache-control='no-cache, max-age=0'
           current_build_prefix="${current_join_data%/join.json}/"
           published_join_data=$(gcloud storage ls 'gs://ain.arabsinneuro.org/_next/data/**')
           while IFS= read -r object; do
-            if [[ "$object" =~ ^gs://ain\.arabsinneuro\.org/_next/data/[^/]+/join(\.json|/page/[0-9]+\.json)$ &&
+            if [[ "$object" =~ ^gs://ain\.arabsinneuro\.org/_next/data/[^/]+/join(\.json|/search\.json|/page/[0-9]+\.json)$ &&
                   "$object" != "$current_build_prefix"* ]]; then
               gcloud storage rm "$object"
             fi
@@ -164,8 +163,8 @@ jobs:
           second_page_data="${join_data[0]%/join.json}/join/page/2.json"
 
           check_public() {
-            local route=$1 file=$2 status
-            status=$(curl --silent --show-error --location --max-time 20 --output "$file" \
+            local route=$1 expected=$2 status
+            status=$(curl --silent --show-error --location --max-time 20 --output "$temp_dir/public" \
               --write-out '%{http_code}' "http://ain.arabsinneuro.org$route") || {
                 reason="Could not reach public staging at $route."
                 return 1
@@ -174,27 +173,22 @@ jobs:
               reason="Public staging $route returned HTTP $status."
               return 1
             fi
+            if ! cmp -s "$expected" "$temp_dir/public"; then
+              reason="Public staging $route differs from this build."
+              return 1
+            fi
           }
 
+          search_data="${join_data[0]%/join.json}/join/search.json"
           for attempt in 1 2 3; do
-            if ! check_public /join/ "$temp_dir/join.html"; then
-              : # check_public sets the failure reason.
-            elif ! cmp -s build/join/index.html "$temp_dir/join.html"; then
-              reason='Public staging returned a different Join page than the one built for this deploy.'
-            elif ! check_public "/${join_data[0]#build/}" "$temp_dir/page.json"; then
-              :
-            elif ! cmp -s "${join_data[0]}" "$temp_dir/page.json"; then
-              reason='Public staging returned different Join navigation data than this build.'
-            elif [[ -f "$second_page_data" ]] && ! check_public /join/page/2/ "$temp_dir/join-2.html"; then
-              :
-            elif [[ -f "$second_page_data" ]] && ! cmp -s build/join/page/2/index.html "$temp_dir/join-2.html"; then
-              reason='Public staging returned different directory page 2 HTML than this build.'
-            elif [[ -f "$second_page_data" ]] && ! check_public "/${second_page_data#build/}" "$temp_dir/page-2.json"; then
-              :
-            elif [[ -f "$second_page_data" ]] && ! cmp -s "$second_page_data" "$temp_dir/page-2.json"; then
-              reason='Public staging returned different directory page 2 navigation data than this build.'
-            else
-              echo 'Staging serves the new Join page and its navigation data.'
+            if check_public /join/ build/join/index.html &&
+               check_public "/${join_data[0]#build/}" "${join_data[0]}" &&
+               check_public /join/search/ build/join/search/index.html &&
+               check_public "/${search_data#build/}" "$search_data" &&
+               { [[ ! -f "$second_page_data" ]] ||
+                 { check_public /join/page/2/ build/join/page/2/index.html &&
+                   check_public "/${second_page_data#build/}" "$second_page_data"; }; }; then
+              echo 'Staging serves the directory pages, search, and their navigation data.'
               exit 0
             fi
             printf '%s\n' "$reason"

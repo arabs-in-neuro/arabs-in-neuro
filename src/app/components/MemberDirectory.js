@@ -62,9 +62,16 @@ export default function MemberDirectory({ members, page, pageCount }) {
 
   return (
     <section aria-labelledby="member-directory-title" className="mx-auto max-w-7xl px-5 pb-20 sm:px-10 lg:px-20">
-      <h2 id="member-directory-title" className="mb-7 scroll-mt-28 text-3xl font-extrabold text-cBlack">
-        {labels.title}
-      </h2>
+      <div className="mb-7 flex flex-wrap items-center justify-between gap-3">
+        <h2 id="member-directory-title" className="scroll-mt-28 text-3xl font-extrabold text-cBlack">
+          {labels.title}
+        </h2>
+        {!!members?.length && (
+          <Link href="/join/search/" prefetch={false} className={pageLinkClass}>
+            {labels.search}
+          </Link>
+        )}
+      </div>
       {!members && <p role="status">{labels.unavailable}</p>}
       {members?.length === 0 && <p role="status">{labels.empty}</p>}
       {!!members?.length && (
@@ -72,13 +79,14 @@ export default function MemberDirectory({ members, page, pageCount }) {
           {members.map((member) => (
             <li key={member.id} className="min-w-0">
               <button
+                id={`member-${member.id}`}
                 type="button"
                 aria-haspopup="dialog"
                 onClick={(event) => {
                   opener.current = event.currentTarget;
                   setSelected(member);
                 }}
-                className="flex h-full w-full flex-col items-center gap-4 rounded-2xl border border-cN300 border-t-4 border-t-cGreen bg-cWhite p-5 text-center shadow-sm hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cGreenDark"
+                className="flex h-full w-full scroll-mt-28 flex-col items-center gap-4 rounded-2xl border border-cN300 border-t-4 border-t-cGreen bg-cWhite p-5 text-center shadow-sm hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cGreenDark target:outline target:outline-2 target:outline-offset-4 target:outline-cGreenDark"
               >
                 <MemberPhoto photo={member.photo} />
                 <span dir="auto" className="w-full break-words text-xl font-bold text-cBlack">
@@ -146,6 +154,26 @@ export default function MemberDirectory({ members, page, pageCount }) {
               </div>
             </header>
             {selected.bio && <p dir="auto" className="whitespace-pre-line">{selected.bio}</p>}
+            {!!selected.researchFields?.length && (
+              <div>
+                <h4 className="font-bold text-cGreenDark">{labels.field}</h4>
+                <ul className="mt-2 flex flex-wrap gap-2">
+                  {selected.researchFields.map((field) => (
+                    <li key={field} dir="auto" className="rounded-full bg-cN100 px-3 py-1 text-sm">{field}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {!!selected.keywords?.length && (
+              <div>
+                <h4 className="font-bold text-cGreenDark">{labels.keywords}</h4>
+                <ul className="mt-2 flex flex-wrap gap-2">
+                  {selected.keywords.map((keyword) => (
+                    <li key={keyword} dir="auto" className="rounded-full bg-cPinkLight px-3 py-1 text-sm">{keyword}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
             {!!selected.availableTo.length && (
               <div>
                 <h4 className="font-bold text-cGreenDark">{labels.availableTo}</h4>

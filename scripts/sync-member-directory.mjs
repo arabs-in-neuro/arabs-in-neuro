@@ -11,6 +11,8 @@ const fields = {
   pronouns: "Pronouns (optional)",
   position: "Position / Career Level",
   affiliation: "Institution / Organizational Affiliation",
+  researchFields: "Field(s) of Neuroscience",
+  keywords: "Research Interests / Topic Keywords (up to 5)",
   bio: "Profile Bio: Please write a short bio (up to 100 words) for your AiN Member Profile.",
   website: "Website (optional)",
   availableTo: "Can others contact you for the following?",
@@ -54,6 +56,10 @@ function contactOptions(value) {
     .filter((option) => option && normalize(option) !== "no"))];
 }
 
+function researchTerms(value) {
+  return [...new Set(value.split(/[,،;؛\n]+/).map(clean).filter(Boolean))];
+}
+
 export function projectMembers([header = [], ...rows]) {
   const headers = header.map(normalize);
   const columns = Object.fromEntries(Object.entries(fields).map(([key, title]) => {
@@ -76,6 +82,8 @@ export function projectMembers([header = [], ...rows]) {
       pronouns: value("pronouns"),
       position: value("position"),
       affiliation: value("affiliation"),
+      researchFields: researchTerms(value("researchFields")),
+      keywords: researchTerms(value("keywords")),
       bio: value("bio"),
       website: publicWebsite(value("website")),
       availableTo: contactOptions(value("availableTo")),
