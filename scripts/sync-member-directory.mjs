@@ -53,10 +53,12 @@ function publicEmail(value, consent) {
   return value;
 }
 
+const contactReasons = ["speaking engagements", "recruitment opportunities", "career advice"];
+
 function contactOptions(value) {
-  return [...new Set(value.split(",")
-    .map((option) => option.trim().replace(/^yes\b[\s,:;!–—-]*(?:to\s+)?/i, "").replace(/^for\s+/i, "").trim())
-    .filter((option) => option && normalize(option) !== "no"))];
+  const selected = new Set(researchTerms(value).map((option) =>
+    normalize(option.replace(/^yes\b[\s,:;!–—-]*(?:to\s+)?/i, "").replace(/^for\s+/i, ""))));
+  return contactReasons.filter((reason) => selected.has(reason));
 }
 
 function researchTerms(value) {

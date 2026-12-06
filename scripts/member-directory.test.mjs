@@ -46,6 +46,13 @@ test("missing Options fails the sync before a public snapshot can be created", (
   assert.throws(() => projectMembers([columns.slice(0, -1)]), /Missing or duplicate directory column: Options/);
 });
 
+test("only the three public contact choices appear in a profile", () => {
+  const row = response("Listed", "listed@example.org", "");
+  row[12] = "Yes, for speaking engagements; Mentorship, Yes - FOR recruitment opportunities, For career advice, Career advice, Other";
+  const [{ member }] = projectMembers([columns, row]);
+  assert.deepEqual(member.availableTo, ["speaking engagements", "recruitment opportunities", "career advice"]);
+});
+
 test("residence counts include unmatchable entries and aggregate matching cities", () => {
   const map = buildMemberMap(["Cairo Egypt", "القاهرة، مصر", "London, Ontario", "Unrecognized street address", ""]);
   assert.equal(map.total, 5);

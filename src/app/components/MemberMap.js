@@ -1,6 +1,9 @@
 import { useContext, useId, useState } from "react";
 import LanguageContext from "@/context/LanguageContext";
 
+// The equirectangular artwork spans 90° N to 60° S over 450 pixels.
+const southernLimit = -60;
+
 export default function MemberMap({ map }) {
   const { currentContent, preferredLanguage } = useContext(LanguageContext);
   const labels = currentContent.memberDirectory;
@@ -17,9 +20,9 @@ export default function MemberMap({ map }) {
         </h2>
         <p className="mt-1 text-sm text-cN800">{labels.mapDescription}</p>
       </figcaption>
-      <div className="relative aspect-[2/1] bg-cN100">
-        <img src="/assets/members/world-map.webp" alt="" width="1080" height="540" className="h-full w-full" />
-        {map.pins.map((pin, index) => (
+      <div className="relative aspect-[12/5] bg-cN100">
+        <img src="/assets/members/world-map-cropped.webp" alt="" width="1080" height="450" className="h-full w-full" />
+        {map.pins.map((pin, index) => pin.lat >= southernLimit && (
           <button
             key={`${pin.name}-${pin.lat}-${pin.lon}`}
             type="button"
@@ -30,7 +33,7 @@ export default function MemberMap({ map }) {
             className={`absolute h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow focus-visible:z-20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cBlack sm:h-4 sm:w-4 ${selected === index ? "z-10 bg-cGreenDark" : "bg-cRed"}`}
             style={{
               left: `clamp(2%, ${(pin.lon + 180) / 3.6}%, 98%)`,
-              top: `clamp(2%, ${(90 - pin.lat) / 1.8}%, 98%)`,
+              top: `clamp(2%, ${(90 - pin.lat) * 100 / (90 - southernLimit)}%, 98%)`,
             }}
           />
         ))}
