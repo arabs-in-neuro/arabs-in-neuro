@@ -156,12 +156,12 @@ jobs:
           check_public() {
             local route=$1 expected=$2 status
             status=$(curl --silent --show-error --location --max-time 20 --output "$temp_dir/public" \
-              --write-out '%{http_code}' "http://www.arabsinneuro.org$route") || {
+              --write-out '%{http_code}' "https://www.arabsinneuro.org$route") || {
                 reason="Could not reach public staging at $route."
                 return 1
               }
             if [[ "$status" != 200 ]]; then
-              reason="Public staging $route returned HTTP $status."
+              reason="Public staging $route returned HTTPS $status."
               return 1
             fi
             if ! cmp -s "$expected" "$temp_dir/public"; then
