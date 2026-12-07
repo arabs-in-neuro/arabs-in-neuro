@@ -43,7 +43,7 @@ export async function getDirectoryPage(page) {
       members: members ? members.slice((page - 1) * pageSize, page * pageSize) : null,
       page,
       pageCount,
-      memberMap: page === 1 && members ? await getMemberMap() : null,
+      memberMap: members ? await getMemberMap() : null,
     },
   };
 }
