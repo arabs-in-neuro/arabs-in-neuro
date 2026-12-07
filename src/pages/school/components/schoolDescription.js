@@ -4,7 +4,6 @@ import React, { useContext } from "react";
 const SchoolDescription = () => {
   const languageContext = useContext(LanguageContext);
   const { currentContent } = languageContext;
-  
   const {
     whyCompNeuroscience,
     compNeuroscienceRealm,
