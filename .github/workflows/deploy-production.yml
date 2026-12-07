@@ -4,6 +4,12 @@ on:
   push:
     branches:
       - main
+  schedule:
+    - cron: '17 8 * * *'
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
 
 jobs:
   build-and-deploy:
@@ -41,6 +47,10 @@ jobs:
           AIN_DIRECTORY_READER_ACCOUNT: ${{ vars.AIN_DIRECTORY_READER_ACCOUNT }}
         run: |
           if [[ -z "$AIN_DIRECTORY_SHEET_ID$AIN_DIRECTORY_HEADSHOT_FOLDER_ID$AIN_DIRECTORY_READER_ACCOUNT" ]]; then
+            if [[ "$GITHUB_EVENT_NAME" == "schedule" ]]; then
+              echo '::error::Configure the member directory repository variables before running the scheduled production refresh.'
+              exit 1
+            fi
             echo '::warning::Member directory sync is disabled. Configure its repository variables to publish profiles to staging.'
             exit 0
           fi
