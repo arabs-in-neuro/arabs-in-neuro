@@ -105,7 +105,7 @@ jobs:
         if: steps.directory-config.outputs.enabled == 'true'
         run: |
           test -s build/member-directory/members.json
-          gcloud storage rsync --recursive --delete-unmatched-destination-objects build/member-directory gs://arabsinneuro.org/member-directory
+          gcloud storage rsync --recursive --delete-unmatched-destination-objects build/member-directory gs://www.arabsinneuro.org/member-directory
           gcloud storage objects update 'gs://www.arabsinneuro.org/member-directory/**' --cache-control='no-cache, max-age=0'
           join_data=(build/_next/data/*/join.json)
           test "${#join_data[@]}" -eq 1
