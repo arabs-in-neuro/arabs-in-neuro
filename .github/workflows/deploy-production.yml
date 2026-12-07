@@ -6,7 +6,7 @@ on:
       - main
 
 jobs:
-  deploy:
+  build-and-deploy:
     runs-on: ubuntu-latest
 
     steps:
@@ -16,10 +16,73 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '18'
+          node-version: '22'
+
+      # 3️⃣ Cache dependencies
+      - name: Cache npm modules
+        uses: actions/cache@v3
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-node-${{ hashFiles('**/package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-node-
 
       - name: Install dependencies
         run: npm install
+
+      - name: Verify member directory privacy rules
+        run: node --test scripts/member-directory.test.mjs
+
+      - name: Check member directory configuration
+        id: directory-config
+        env:
+          AIN_DIRECTORY_SHEET_ID: ${{ vars.AIN_DIRECTORY_SHEET_ID }}
+          AIN_DIRECTORY_HEADSHOT_FOLDER_ID: ${{ vars.AIN_DIRECTORY_HEADSHOT_FOLDER_ID }}
+          AIN_DIRECTORY_READER_ACCOUNT: ${{ vars.AIN_DIRECTORY_READER_ACCOUNT }}
+        run: |
+          if [[ -z "$AIN_DIRECTORY_SHEET_ID$AIN_DIRECTORY_HEADSHOT_FOLDER_ID$AIN_DIRECTORY_READER_ACCOUNT" ]]; then
+            echo '::warning::Member directory sync is disabled. Configure its repository variables to publish profiles to staging.'
+            exit 0
+          fi
+          if [[ -z "$AIN_DIRECTORY_SHEET_ID" || -z "$AIN_DIRECTORY_HEADSHOT_FOLDER_ID" || -z "$AIN_DIRECTORY_READER_ACCOUNT" ]]; then
+            echo '::error::Set all three member directory variables before enabling the staging sync.'
+            exit 1
+          fi
+          echo 'enabled=true' >> "$GITHUB_OUTPUT"
+
+      - name: Install directory image tools
+        if: steps.directory-config.outputs.enabled == 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends imagemagick
+
+      - name: Authenticate as the directory reader
+        if: steps.directory-config.outputs.enabled == 'true'
+        id: directory-auth
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+          service_account: ${{ vars.AIN_DIRECTORY_READER_ACCOUNT }}
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/spreadsheets.readonly,https://www.googleapis.com/auth/drive.readonly
+          create_credentials_file: false
+          export_environment_variables: false
+
+      - name: Generate public member directory
+        if: steps.directory-config.outputs.enabled == 'true'
+        env:
+          AIN_DIRECTORY_ACCESS_TOKEN: ${{ steps.directory-auth.outputs.access_token }}
+          AIN_DIRECTORY_SHEET_ID: ${{ vars.AIN_DIRECTORY_SHEET_ID }}
+          AIN_DIRECTORY_HEADSHOT_FOLDER_ID: ${{ vars.AIN_DIRECTORY_HEADSHOT_FOLDER_ID }}
+          AIN_DIRECTORY_TAB: ${{ vars.AIN_DIRECTORY_TAB }}
+        run: |
+          if [[ -z "$AIN_DIRECTORY_ACCESS_TOKEN" ]]; then
+            echo '::error::The directory reader returned no access token.'
+            exit 1
+          fi
+          node scripts/sync-member-directory.mjs
+          test -s public/member-directory/members.json
+          test -s public/member-directory/map.json
 
       - name: Build and export Next.js site
         run: npm run export
@@ -37,3 +100,91 @@ jobs:
           gsutil -m rsync -r build gs://www.arabsinneuro.org
           gsutil -m setmeta -h "Cache-Control:public,max-age=31536000,immutable" gs://www.arabsinneuro.org/_next/static/**
           gsutil setmeta -h "Cache-Control:no-cache, max-age=0" gs://www.arabsinneuro.org/index.html
+
+      - name: Remove obsolete directory files and revalidate cached copies
+        if: steps.directory-config.outputs.enabled == 'true'
+        run: |
+          test -s build/member-directory/members.json
+          gcloud storage rsync --recursive --delete-unmatched-destination-objects build/member-directory gs://arabsinneuro.org/member-directory
+          gcloud storage objects update 'gs://arabsinneuro.org/member-directory/**' --cache-control='no-cache, max-age=0'
+          join_data=(build/_next/data/*/join.json)
+          test "${#join_data[@]}" -eq 1
+          test -s "${join_data[0]}"
+          current_join_data="gs://arabsinneuro.org/${join_data[0]#build/}"
+          gcloud storage objects update gs://arabsinneuro.org/join/index.html "$current_join_data" \
+            --cache-control='no-cache, max-age=0'
+          # Remove pages that disappeared when the directory became shorter.
+          mkdir -p build/join/page
+          gcloud storage rsync --recursive --delete-unmatched-destination-objects build/join/page gs://arabsinneuro.org/join/page
+          shopt -s nullglob
+          directory_pages=(build/join/search/index.html "${join_data[0]%/join.json}/join/search.json"
+            build/join/page/*/index.html "${join_data[0]%/join.json}"/join/page/*.json)
+          gcloud storage objects update "${directory_pages[@]/#build\//gs://arabsinneuro.org/}" \
+            --cache-control='no-cache, max-age=0'
+          current_build_prefix="${current_join_data%/join.json}/"
+          published_join_data=$(gcloud storage ls 'gs://arabsinneuro.org/_next/data/**')
+          while IFS= read -r object; do
+            if [[ "$object" =~ ^gs://arabsinneuro\.org/_next/data/[^/]+/join(\.json|/search\.json|/page/[0-9]+\.json)$ &&
+                  "$object" != "$current_build_prefix"* ]]; then
+              gcloud storage rm "$object"
+            fi
+          done <<< "$published_join_data"
+
+      # 9️⃣ Set Cache-Control headers
+      - name: Set Cache-Control headers
+        run: |
+          # Cache static assets for 1 year
+          gsutil -m setmeta -h "Cache-Control:public,max-age=31536000,immutable" gs://arabsinneuro.org/_next/static/**
+          # Do not cache index.html
+          gsutil setmeta -h "Cache-Control:no-cache, max-age=0" gs://arabsinneuro.org/index.html
+
+      - name: Check the deployed Join page and directory
+        if: steps.directory-config.outputs.enabled == 'true'
+        run: |
+          temp_dir=$(mktemp -d)
+          trap 'rm -rf "$temp_dir"' EXIT
+          if ! gcloud storage cat gs://arabsinneuro.org/member-directory/members.json > "$temp_dir/bucket.json" ||
+             ! cmp -s build/member-directory/members.json "$temp_dir/bucket.json"; then
+            echo '::error::The staging bucket does not contain the directory snapshot from this build.'
+            exit 1
+          fi
+          join_data=(build/_next/data/*/join.json)
+          test "${#join_data[@]}" -eq 1
+          test -s "${join_data[0]}"
+          second_page_data="${join_data[0]%/join.json}/join/page/2.json"
+
+          check_public() {
+            local route=$1 expected=$2 status
+            status=$(curl --silent --show-error --location --max-time 20 --output "$temp_dir/public" \
+              --write-out '%{http_code}' "http://arabsinneuro.org$route") || {
+                reason="Could not reach public staging at $route."
+                return 1
+              }
+            if [[ "$status" != 200 ]]; then
+              reason="Public staging $route returned HTTP $status."
+              return 1
+            fi
+            if ! cmp -s "$expected" "$temp_dir/public"; then
+              reason="Public staging $route differs from this build."
+              return 1
+            fi
+          }
+
+          search_data="${join_data[0]%/join.json}/join/search.json"
+          for attempt in 1 2 3; do
+            if check_public /join/ build/join/index.html &&
+               check_public "/${join_data[0]#build/}" "${join_data[0]}" &&
+               check_public /join/search/ build/join/search/index.html &&
+               check_public "/${search_data#build/}" "$search_data" &&
+               check_public /assets/members/world-map-cropped.webp build/assets/members/world-map-cropped.webp &&
+               { [[ ! -f "$second_page_data" ]] ||
+                 { check_public /join/page/2/ build/join/page/2/index.html &&
+                   check_public "/${second_page_data#build/}" "$second_page_data"; }; }; then
+              echo 'Staging serves the directory pages, search, and their navigation data.'
+              exit 0
+            fi
+            printf '%s\n' "$reason"
+            if [[ "$attempt" != 3 ]]; then sleep 10; fi
+          done
+          printf '::error::%s\n' "$reason"
+          exit 1
