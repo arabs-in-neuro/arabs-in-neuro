@@ -42,6 +42,52 @@ function directoryPageHref(page) {
 
 const pageLinkClass = "rounded-md border border-cN400 bg-cWhite px-4 py-2 font-semibold text-cGreenDark hover:bg-cN100 focus-visible:outline-cGreenDark";
 
+function PageJump({ target, page, children, rel }) {
+  if (target === page || target < 1) {
+    return <span aria-disabled="true" className="rounded-md border border-cN300 bg-cN100 px-3 py-2 text-cN700">{children}</span>;
+  }
+  return <Link href={directoryPageHref(target)} prefetch={false} rel={rel} className={pageLinkClass}>{children}</Link>;
+}
+
+function DirectoryPagination({ page, pageCount, labels, language }) {
+  const count = Math.min(5, pageCount);
+  const start = Math.min(Math.max(1, page - 2), pageCount - count + 1);
+  const end = start + count - 1;
+  const format = new Intl.NumberFormat(language);
+
+  return (
+    <nav aria-label={labels.pagination} className="mt-8 space-y-3 text-center text-sm">
+      <p className="text-cN800">
+        {labels.pageStatus.replace("{page}", format.format(page)).replace("{total}", format.format(pageCount))}
+      </p>
+      <div className="flex flex-wrap items-center justify-center gap-1 sm:gap-2">
+        {start > 1 && <span aria-hidden="true" className="px-1 text-cN800">…</span>}
+        {Array.from({ length: count }, (_, index) => {
+          const number = start + index;
+          const label = labels.pageNumber.replace("{page}", format.format(number));
+          const tile = "inline-flex h-10 min-w-9 items-center justify-center rounded-md border px-2 font-semibold";
+          return number === page ? (
+            <span key={number} aria-current="page" aria-label={label} className={`${tile} border-cGreenDark bg-cGreenDark text-cWhite`}>
+              {format.format(number)}
+            </span>
+          ) : (
+            <Link key={number} href={directoryPageHref(number)} prefetch={false} aria-label={label} className={`${tile} border-cN400 bg-cWhite text-cGreenDark hover:bg-cN100 focus-visible:outline-cGreenDark`}>
+              {format.format(number)}
+            </Link>
+          );
+        })}
+        {end < pageCount && <span aria-hidden="true" className="px-1 text-cN800">…</span>}
+      </div>
+      <div className="flex flex-wrap items-center justify-center gap-2">
+        <PageJump target={1} page={page}>{labels.firstPage}</PageJump>
+        <PageJump target={page - 1} page={page} rel="prev">{labels.previousPage}</PageJump>
+        <PageJump target={Math.min(page + 1, pageCount)} page={page} rel="next">{labels.nextPage}</PageJump>
+        <PageJump target={pageCount} page={page}>{labels.lastPage}</PageJump>
+      </div>
+    </nav>
+  );
+}
+
 export default function MemberDirectory({ members, page, pageCount }) {
   const { currentContent, preferredLanguage } = useContext(LanguageContext);
   const labels = currentContent.memberDirectory;
@@ -101,23 +147,7 @@ export default function MemberDirectory({ members, page, pageCount }) {
           ))}
         </ul>
       )}
-      {pageCount > 1 && (
-        <nav aria-label={labels.pagination} className="mt-8 flex flex-wrap items-center justify-center gap-3 text-sm">
-          {page > 1 && (
-            <Link href={directoryPageHref(page - 1)} prefetch={false} rel="prev" className={pageLinkClass}>
-              {labels.previousPage}
-            </Link>
-          )}
-          <p aria-current="page" className="px-2 text-cN800">
-            {labels.pageStatus.replace("{page}", page).replace("{total}", pageCount)}
-          </p>
-          {page < pageCount && (
-            <Link href={directoryPageHref(page + 1)} prefetch={false} rel="next" className={pageLinkClass}>
-              {labels.nextPage}
-            </Link>
-          )}
-        </nav>
-      )}
+      {pageCount > 1 && <DirectoryPagination page={page} pageCount={pageCount} labels={labels} language={preferredLanguage} />}
       <dialog
         ref={dialog}
         lang={preferredLanguage}
