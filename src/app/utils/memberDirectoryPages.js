@@ -50,13 +50,12 @@ export async function getDirectoryPage(page) {
 
 export async function getDirectorySearchIndex() {
   const members = await readMembers();
-  return members?.map(({ id, name, researchFields = [], keywords = [], position = "", availableTo = [] }, index) => ({
+  return members?.map(({ id, name, researchFields = [], keywords = [], position = "", availableTo = [] }) => ({
     id,
     name,
     researchFields,
     keywords,
     position,
     availableTo,
-    page: Math.floor(index / pageSize) + 1,
   })) ?? null;
 }

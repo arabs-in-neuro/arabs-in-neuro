@@ -1,7 +1,8 @@
-import { useContext, useMemo, useState } from "react";
+import { useContext, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import LanguageContext from "@/context/LanguageContext";
 import MemberMap from "@/app/components/MemberMap";
+import MemberProfileDialog from "@/app/components/MemberProfileDialog";
 import { getDirectorySearchIndex, getMemberMap } from "@/app/utils/memberDirectoryPages";
 
 const batchSize = 24;
@@ -49,6 +50,10 @@ function DirectoryFilters({ title, choices, selection, onChange }) {
 export default function MemberSearchPage({ entries, memberMap }) {
   const { currentContent, preferredLanguage } = useContext(LanguageContext);
   const labels = currentContent.memberDirectory;
+  const [selected, setSelected] = useState(null);
+  const [loadingProfile, setLoadingProfile] = useState(false);
+  const [profileUnavailable, setProfileUnavailable] = useState(false);
+  const opener = useRef(null);
   const [query, setQuery] = useState("");
   const [visible, setVisible] = useState(batchSize);
   const [stages, setStages] = useState([]);
@@ -69,6 +74,25 @@ export default function MemberSearchPage({ entries, memberMap }) {
       (!stages.length || stages.includes(stage)) &&
       (!reasons.length || reasons.some((reason) => contactReasons.includes(reason))))
     : [];
+
+  async function openProfile(event, id) {
+    if (loadingProfile) return;
+    opener.current = event.currentTarget;
+    setLoadingProfile(true);
+    setProfileUnavailable(false);
+    try {
+      const response = await fetch("/member-directory/members.json");
+      if (!response.ok) throw new Error("Could not load member profiles");
+      const members = await response.json();
+      const member = members.find((profile) => profile.id === id);
+      if (!member) throw new Error("Member profile unavailable");
+      setSelected(member);
+    } catch {
+      setProfileUnavailable(true);
+    } finally {
+      setLoadingProfile(false);
+    }
+  }
 
   return (
     <main className="min-h-screen bg-cover bg-blend-soft-light bg-[url('/backgrounds/faq.svg')]">
@@ -113,20 +137,23 @@ export default function MemberSearchPage({ entries, memberMap }) {
                   : labels.noResults}
               </p>
             )}
+            {profileUnavailable && <p role="alert">{labels.unavailable}</p>}
             {!!matches.length && (
               <ul className="divide-y divide-cN300 rounded-xl border border-cN300 bg-cWhite shadow-sm">
-                {matches.slice(0, visible).map(({ id, name, page, position, researchFields, keywords }) => (
+                {matches.slice(0, visible).map(({ id, name, position, researchFields, keywords }) => (
                   <li key={id}>
-                    <Link
-                      href={`${page === 1 ? "/join/" : `/join/page/${page}/`}#member-${id}`}
-                      prefetch={false}
-                      className="block rounded-xl p-4 hover:bg-cN100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cGreenDark"
+                    <button
+                      type="button"
+                      aria-haspopup="dialog"
+                      aria-disabled={loadingProfile}
+                      onClick={(event) => openProfile(event, id)}
+                      className="block w-full rounded-xl p-4 text-start hover:bg-cN100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cGreenDark"
                     >
                       <span dir="auto" className="block break-words font-bold text-cGreenDark underline">{name}</span>
                       {position && <span dir="auto" className="mt-1 block break-words text-sm text-cN800">{position}</span>}
                       {!!researchFields.length && <span dir="auto" className="mt-1 block break-words text-sm text-cN800">{researchFields.join(" · ")}</span>}
                       {!!keywords.length && <span dir="auto" className="mt-1 block break-words text-sm text-cN800">{keywords.join(" · ")}</span>}
-                    </Link>
+                    </button>
                   </li>
                 ))}
               </ul>
@@ -142,6 +169,7 @@ export default function MemberSearchPage({ entries, memberMap }) {
             )}
           </>
         ) : <p role="status">{labels.unavailable}</p>}
+        <MemberProfileDialog selected={selected} opener={opener} onClose={() => setSelected(null)} />
       </section>
     </main>
   );
