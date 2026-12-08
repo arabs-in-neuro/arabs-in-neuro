@@ -109,6 +109,7 @@ export default function Navbar({ setPreferredLanguage }) {
       { href: "/events/biomedical-hackathon", label: labels.biomedicalHackathon, active: pathname === "/events/biomedical-hackathon" },
       { href: "/events/sfn-social", label: labels.sfnSocial, active: pathname === "/events/sfn-social" },
     ] },
+    { href: "/seminars", label: labels.seminars },
     { href: "/join", label: labels.opportunities },
     { href: "/donate", label: labels.donate },
   ];
@@ -137,10 +138,10 @@ export default function Navbar({ setPreferredLanguage }) {
     <nav className="fixed top-0 left-0 z-50 w-full bg-cWhite p-5 text-black shadow-md">
       <div className="flex items-center justify-between">
         <Link href="/" onClick={() => setIsOpen(false)}>
-          <img src="/logo/banner.png" alt={labels.home} className="h-12 w-auto max-w-[40vw] object-contain md:max-w-none" />
+          <img src="/logo/banner.png" alt={labels.home} className="h-12 w-auto max-w-[40vw] object-contain lg:max-w-none" />
         </Link>
         <div className="flex items-center">
-          <div className="hidden items-center gap-2 md:flex lg:gap-4">
+          <div className="hidden items-center gap-2 lg:flex lg:gap-4">
             {renderLinks(false)}
           </div>
           <Link href="/contact" onClick={() => setIsOpen(false)} className="mx-1 rounded-full bg-cRed px-2 py-2 shadow-sm hover:bg-cRedLight">
@@ -153,7 +154,7 @@ export default function Navbar({ setPreferredLanguage }) {
             aria-label={labels.navigation}
             aria-expanded={isOpen}
             aria-controls="mobile-navigation"
-            className="ms-2 p-1 md:hidden"
+            className="ms-2 p-1 lg:hidden"
             onClick={() => setIsOpen(!isOpen)}
           >
             <span aria-hidden="true">☰</span>
@@ -163,7 +164,7 @@ export default function Navbar({ setPreferredLanguage }) {
       <div
         id="mobile-navigation"
         hidden={!isOpen}
-        className="mt-2 max-h-[calc(100dvh_-_6rem)] w-full overflow-y-auto rounded bg-cN200 md:hidden"
+        className="mt-2 max-h-[calc(100dvh_-_6rem)] w-full overflow-y-auto rounded bg-cN200 lg:hidden"
         onKeyDown={(event) => {
           if (event.key === "Escape") {
             setIsOpen(false);

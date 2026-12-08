@@ -9,11 +9,21 @@
     "team": "Team",
     "opportunities": "Members",
     "donate": "Donate",
+    "seminars": "Seminars",
     "events": "Events",
     "biomedicalHackathon": "Biomedical Hackathon",
     "sfnSocial": "SfN Social",
     "contact": "Contact",
     "navigation": "Navigation menu"
+  },
+  "seminars": {
+    "title": "AiN–CONNECT Joint Neuroscience Seminar Series",
+    "intro": "Arabs in Neuroscience (AiN) and CONNECT (Community for Neuroscience and Cognitive Technologies) co-organize this monthly online series to bring Arab and Iranian neuroscience communities together and foster international scientific collaboration.",
+    "format": "Free · Online · In English",
+    "details": "Launched in November 2026, the series invites researchers from both communities to share their work in neuroscience and cognitive science. Each seminar makes time for scientific discussion, exchanging ideas, and meeting colleagues across borders.",
+    "partner": "Visit CONNECT",
+    "latest": "Latest talk",
+    "watch": "Watch on YouTube"
   },
   "biomedicalHackathon": {
     "title": "Biomedical Neurotech Hackathon",
