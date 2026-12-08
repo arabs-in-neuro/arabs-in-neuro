@@ -6,7 +6,7 @@ const assetPath = "/assets/events/biomedical-hackathon";
 const partnerGroups = [
   [
     ["WeBios Lab", `${assetPath}/webios.png`],
-    ["Arabs in Neuroscience", "/logo/banner.png"],
+    ["Arabs in Neuroscience", `${assetPath}/ain.png`],
   ],
   [["HERBioLab", `${assetPath}/herbiolab.png`]],
   [["Egyptian Neuroscience Network", `${assetPath}/enn.png`]],
@@ -54,8 +54,8 @@ export default function BiomedicalHackathonPage() {
                 <h3 className="font-bold text-cBlack">{copy.roles[index]}</h3>
                 <ul className="flex flex-wrap items-center gap-4">
                   {partners.map(([name, logo]) => (
-                    <li key={name}>
-                      <img src={logo} alt={name} className="h-12 w-auto max-w-36 object-contain" />
+                    <li key={name} className="max-w-full">
+                      <img src={logo} alt={name} loading="lazy" className="h-16 w-48 max-w-full object-contain object-left rtl:object-right" />
                     </li>
                   ))}
                 </ul>
