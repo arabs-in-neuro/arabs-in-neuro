@@ -25,20 +25,24 @@ export default function SeminarsPage() {
           <p className="text-lg font-bold text-cRed">{copy.format}</p>
           <p className="text-cBlack">{copy.intro}</p>
           <p className="text-cBlack">{copy.details}</p>
-          <a
-            href="https://lets-connect.org/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-block rounded-md bg-cWhite p-2 focus-visible:outline-cGreenDark"
-          >
-            <img
-              src="/assets/seminars/connect.jpeg"
-              width={760}
-              height={283}
-              alt={copy.partner}
-              className="h-auto w-48 max-w-full"
-            />
-          </a>
+          <section aria-labelledby="seminar-partners" className="space-y-3 pt-3">
+            <h2 id="seminar-partners" className="text-xl font-bold text-cBlack">{copy.partnersTitle}</h2>
+            <a
+              href="https://lets-connect.org/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-block rounded-md bg-cWhite p-2 focus-visible:outline-cGreenDark"
+            >
+              <img
+                src="/assets/seminars/connect.jpeg"
+                width={760}
+                height={283}
+                alt={copy.partner}
+                className="h-auto w-48 max-w-full"
+              />
+            </a>
+            <p className="text-cBlack">{copy.partnerDescription}</p>
+          </section>
         </div>
 
         <section aria-labelledby="latest-talk" className="max-w-4xl space-y-4">
