@@ -24,6 +24,19 @@ function response(name, email, location, options = "") {
   return [email, name, "Yes", "", "Postdoc", "", "", "", location, "", "", "", "", options];
 }
 
+test("both keyword column titles preserve comma-separated research interests", () => {
+  const oldTitle = "Research Interests / Topic Keywords (up to 5)";
+  const newTitle = 'Research Interests / Topic Keywords (up to 5, separated by commas ",")';
+  const renamed = columns.map((title) => title === oldTitle ? newTitle : title);
+  const row = response("Listed", "listed@example.org", "");
+  row[columns.indexOf(oldTitle)] = "Memory, Learning";
+  for (const header of [columns, renamed]) {
+    const [{ member }] = projectMembers([header, row]);
+    assert.deepEqual(member.keywords, ["Memory", "Learning"]);
+  }
+  assert.throws(() => projectMembers([[...columns, newTitle], row]), /Missing or duplicate directory column: Research Interests/);
+});
+
 test("either opt-out excludes the profile, photos and location, including duplicate responses", () => {
   const rows = [
     response("Listed", "listed@example.org", "Cairo, Egypt"),

@@ -13,7 +13,10 @@ const fields = {
   position: "Position / Career Level",
   affiliation: "Institution / Organizational Affiliation",
   researchFields: "Field(s) of Neuroscience",
-  keywords: "Research Interests / Topic Keywords (up to 5)",
+  keywords: [
+    'Research Interests / Topic Keywords (up to 5, separated by commas ",")',
+    "Research Interests / Topic Keywords (up to 5)",
+  ],
   location: "Current Location of Residence",
   options: "Options",
   bio: "Profile Bio: Please write a short bio (up to 100 words) for your AiN Member Profile.",
@@ -68,12 +71,13 @@ function researchTerms(value) {
 export function projectMembers([header = [], ...rows]) {
   const headers = header.map(normalize);
   const columns = Object.fromEntries(Object.entries(fields).map(([key, title]) => {
-    const expected = normalize(title);
-    const index = headers.indexOf(expected);
-    if (index < 0 || index !== headers.lastIndexOf(expected)) {
-      throw new Error(`Missing or duplicate directory column: ${title}`);
+    const titles = [title].flat();
+    const expected = titles.map(normalize);
+    const matches = headers.flatMap((header, index) => expected.includes(header) ? [index] : []);
+    if (matches.length !== 1) {
+      throw new Error(`Missing or duplicate directory column: ${titles[0]}`);
     }
-    return [key, index];
+    return [key, matches[0]];
   }));
 
   const optedOutEmails = new Set();
