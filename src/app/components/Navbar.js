@@ -11,7 +11,7 @@ function activeStyle(active) {
   return active ? "bg-cRed text-cWhite" : "text-cBlack";
 }
 
-function SchoolsMenu({ label, links, pathname, mobile = false, onNavigate }) {
+function NavigationDropdown({ label, links, pathname, mobile = false, onNavigate }) {
   const [hovered, setHovered] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const group = useRef(null);
@@ -67,7 +67,7 @@ function SchoolsMenu({ label, links, pathname, mobile = false, onNavigate }) {
       </button>
       <div id={menuId} hidden={!isOpen} className={mobile ? "px-3 pb-2 pt-1" : "absolute start-0 top-full z-10 w-72 pt-1"}>
         <ul className="rounded-md border border-cN200 bg-cWhite p-1 shadow-lg">
-          {links.map(({ href, label: school, active }) => (
+          {links.map(({ href, label: linkLabel, active }) => (
             <li key={href}>
               <Link
                 href={href}
@@ -78,7 +78,7 @@ function SchoolsMenu({ label, links, pathname, mobile = false, onNavigate }) {
                   onNavigate?.();
                 }}
               >
-                {school}
+                {linkLabel}
               </Link>
             </li>
           ))}
@@ -104,15 +104,19 @@ export default function Navbar({ setPreferredLanguage }) {
   ];
   const links = [
     { href: "/about", label: labels.about },
-    { schools: true },
+    { label: labels.schools, items: schoolLinks },
+    { label: labels.events, items: [
+      { href: "/events/biomedical-hackathon", label: labels.biomedicalHackathon, active: pathname === "/events/biomedical-hackathon" },
+      { href: "/events/sfn-social", label: labels.sfnSocial, active: pathname === "/events/sfn-social" },
+    ] },
     { href: "/join", label: labels.opportunities },
     { href: "/donate", label: labels.donate },
   ];
 
   function renderLinks(mobile) {
-    return links.map(({ href, label, schools }) => {
-      if (schools) {
-        return <SchoolsMenu key="schools" label={labels.schools} links={schoolLinks} pathname={pathname} mobile={mobile} onNavigate={mobile ? () => setIsOpen(false) : undefined} />;
+    return links.map(({ href, label, items }) => {
+      if (items) {
+        return <NavigationDropdown key={label} label={label} links={items} pathname={pathname} mobile={mobile} onNavigate={mobile ? () => setIsOpen(false) : undefined} />;
       }
       const active = pathname === href || (href === "/join" && pathname.startsWith("/join/"));
       return (

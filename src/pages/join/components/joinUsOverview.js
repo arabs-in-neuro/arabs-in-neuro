@@ -27,10 +27,11 @@ const JoinUsOverview = () => {
 
         <div className="md:col-span-1 flex flex-col justify-start items-start">
           <Link
+            id="membership-form"
             href={ainMembershipFormLink}
             target="_blank"
             rel="noopener noreferrer"
-            className="w-72 h-[fit-content] bg-cRed shadow-md px-5 rounded-md space-y-1 mt-10 ltr:ml-auto rtl:mr-auto"
+            className="w-72 scroll-mt-28 h-[fit-content] bg-cRed shadow-md px-5 rounded-md space-y-1 mt-10 ltr:ml-auto rtl:mr-auto"
           >
             <div>
               <h2 className="font-extrabold text-xl py-3 text-cWhite">

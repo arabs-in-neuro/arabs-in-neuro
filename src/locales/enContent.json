@@ -9,8 +9,39 @@
     "team": "Team",
     "opportunities": "Members",
     "donate": "Donate",
+    "events": "Events",
+    "biomedicalHackathon": "Biomedical Hackathon",
+    "sfnSocial": "SfN Social",
     "contact": "Contact",
     "navigation": "Navigation menu"
+  },
+  "biomedicalHackathon": {
+    "title": "Biomedical Neurotech Hackathon",
+    "date": "17–18 March 2027 · Alexandria, Egypt",
+    "intro": "Teams from Arab countries are building real-time biomedical systems that use EEG signals to power a device, interface, or tool that addresses a practical need. Teams can use other biosignals alongside EEG.",
+    "programTitle": "From training to competition",
+    "program": "Following online training in EEG and real-time brain–computer interfaces, teams develop and test their projects before the in-person competition in Alexandria.",
+    "teamTitle": "Who takes part",
+    "teams": "The hackathon is open to undergraduate and postgraduate students and early-career researchers. Each team needs at least one mentor with experience in EEG and biomedical signal processing.",
+    "registration": "Registration closed on 17 November 2026. We’ll contact teams that applied soon with their results.",
+    "partners": "Organizers and partners",
+    "roles": [
+      "Organized by",
+      "Part of",
+      "Community partner",
+      "Hosted by",
+      "Funded by",
+      "Award partner"
+    ]
+  },
+  "sfnSocial": {
+    "intro": "At the Society for Neuroscience (SfN) annual meeting, the Arabs in Neuroscience Social brings together Arab and Arabic-speaking neuroscientists from around the world, along with friends and allies of the AiN community.",
+    "history": "AiN held its first SfN Social in 2024 and returned in 2025 and 2026. The informal gathering gives trainees and researchers at all career stages a chance to meet peers, exchange ideas, find potential collaborators, and learn about AiN’s research and education initiatives.",
+    "photoTitle": "Photos from the SfN Social",
+    "photo2025": "Attendees at the 2025 Arabs in Neuroscience Social",
+    "organize": "Help organize the next social",
+    "invitation": "Interested in helping plan the next SfN Social? Become an AiN member by filling out the membership form on our Members page.",
+    "join": "Go to the membership form"
   },
   "home": {
     "arabsInNeuroscience": "Arabs In Neuroscience",
