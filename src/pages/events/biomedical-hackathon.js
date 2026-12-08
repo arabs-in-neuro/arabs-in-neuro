@@ -3,18 +3,16 @@ import Head from "next/head";
 import LanguageContext from "@/context/LanguageContext";
 
 const assetPath = "/assets/events/biomedical-hackathon";
+const fundingPartners = [
+  ["British Council", `${assetPath}/british-council.png`],
+  ["Aston University", `${assetPath}/aston-university.png`],
+];
 const partnerGroups = [
-  [
-    ["WeBios Lab", `${assetPath}/webios.png`],
-    ["Arabs in Neuroscience", `${assetPath}/ain.png`],
-  ],
+  [["WeBios Lab", `${assetPath}/webios.png`]],
   [["HERBioLab", `${assetPath}/herbiolab.png`]],
   [["Egyptian Neuroscience Network", `${assetPath}/enn.png`]],
   [["Arab Academy for Science, Technology and Maritime Transport", `${assetPath}/aastmt.png`]],
-  [
-    ["British Council", `${assetPath}/british-council.png`],
-    ["Aston University", `${assetPath}/aston-university.png`],
-  ],
+  fundingPartners,
   [["NeuroPawn", `${assetPath}/neuropawn.png`]],
 ];
 
@@ -49,18 +47,21 @@ export default function BiomedicalHackathonPage() {
         <section className="mt-12 space-y-4">
           <h2 className="text-2xl font-extrabold text-cBlack">{copy.partners}</h2>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {partnerGroups.map((partners, index) => (
-              <div key={partners[0][0]} className="space-y-4 rounded-md bg-cWhite p-5 shadow-sm">
-                <h3 className="font-bold text-cBlack">{copy.roles[index]}</h3>
-                <ul className="flex flex-wrap items-center gap-4">
-                  {partners.map(([name, logo]) => (
-                    <li key={name} className="max-w-full">
-                      <img src={logo} alt={name} loading="lazy" className="h-16 w-48 max-w-full object-contain object-left rtl:object-right" />
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
+            {partnerGroups.map((partners, index) => {
+              const isFunding = partners === fundingPartners;
+              return (
+                <div key={partners[0][0]} className="space-y-4 rounded-md bg-cWhite p-5 shadow-sm">
+                  <h3 className="font-bold text-cBlack">{copy.roles[index]}</h3>
+                  <ul className={isFunding ? "flex flex-col gap-8" : ""}>
+                    {partners.map(([name, logo]) => (
+                      <li key={name} className="max-w-full">
+                        <img src={logo} alt={name} loading="lazy" className={`${isFunding ? "h-16 w-48" : "h-24 w-72"} max-w-full object-contain object-left rtl:object-right`} />
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              );
+            })}
           </div>
         </section>
       </div>
