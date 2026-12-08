@@ -25,8 +25,19 @@ export default function SeminarsPage() {
           <p className="text-lg font-bold text-cRed">{copy.format}</p>
           <p className="text-cBlack">{copy.intro}</p>
           <p className="text-cBlack">{copy.details}</p>
-          <a href="https://lets-connect.org/" className="inline-block font-semibold text-cGreenDark underline focus-visible:outline-cGreenDark">
-            {copy.partner}
+          <a
+            href="https://lets-connect.org/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-block rounded-md bg-cWhite p-2 focus-visible:outline-cGreenDark"
+          >
+            <img
+              src="/assets/seminars/connect.jpeg"
+              width={760}
+              height={283}
+              alt={copy.partner}
+              className="h-auto w-48 max-w-full"
+            />
           </a>
         </div>
 
@@ -45,7 +56,7 @@ export default function SeminarsPage() {
             allowFullScreen
             className="aspect-video w-full rounded-md bg-cN100"
           />
-          <a href={`https://youtu.be/${latestTalk.videoId}`} className="inline-block font-semibold text-cGreenDark underline focus-visible:outline-cGreenDark">
+          <a href={`https://youtu.be/${latestTalk.videoId}`} target="_blank" rel="noopener noreferrer" className="inline-block font-semibold text-cGreenDark underline focus-visible:outline-cGreenDark">
             {copy.watch}
           </a>
         </section>
