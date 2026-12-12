@@ -24,7 +24,7 @@ export default function HomeFeatures() {
           <article className="space-y-3 rounded-md border-t-4 border-cGreen bg-cWhite p-5 shadow-sm">
             <h3 className="text-xl font-bold text-cBlack">{copy.speakersTitle}</h3>
             <p className="text-cN900">{copy.speakersText}</p>
-            <a href="/join/search/" target="_blank" rel="noopener noreferrer" className={actionClass}>
+            <a href="/join/" target="_blank" rel="noopener noreferrer" className={actionClass}>
               {copy.speakersAction}
             </a>
           </article>
