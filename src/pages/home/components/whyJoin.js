@@ -11,10 +11,6 @@ const WhyJoin = () => {
     empoweringEducationDescription,
     communityEngagement,
     communityEngagementDescription,
-    certificationRecognition,
-    certificationRecognitionDescription,
-    continuousSupport,
-    continuousSupportDescription,
   } = currentContent.home;
 
   const data = [
@@ -27,16 +23,6 @@ const WhyJoin = () => {
       illustration: "/assets/home/illustration2.svg",
       title: `${communityEngagement}`,
       description: `${communityEngagementDescription}`,
-    },
-    {
-      illustration: "/assets/home/illustration3.svg",
-      title: `${continuousSupport}`,
-      description: `${continuousSupportDescription}`,
-    },
-    {
-      illustration: "/assets/home/illustration4.svg",
-      title: `${certificationRecognition}`,
-      description: `${certificationRecognitionDescription}`,
     },
   ];
 

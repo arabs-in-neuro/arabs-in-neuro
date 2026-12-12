@@ -3,7 +3,7 @@ import LanguageContext from "@/context/LanguageContext";
 import { ainMembershipFormLink } from "@/app/constants";
 
 const conferenceUrl = "https://www.safonline.org/conferences/conference-4";
-const actionClass = "inline-block font-semibold text-cGreenDark underline underline-offset-4 focus-visible:outline-cGreenDark";
+const actionClass = "inline-flex min-h-11 items-center rounded-md bg-cGreenDark px-4 py-2 font-semibold text-cWhite shadow-sm hover:bg-cGreen focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cGreenDark";
 
 export default function HomeFeatures() {
   const { currentContent } = useContext(LanguageContext);

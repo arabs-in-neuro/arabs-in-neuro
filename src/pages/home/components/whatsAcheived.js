@@ -30,6 +30,8 @@ const WhatsAcheived = () => {
     instructorsAndGuestSpeakers,
     what,
     achieved,
+    openScienceAwardTitle,
+    openScienceAwardDescription,
   } = currentContent.home;
 
   const [isIntersecting, setIsIntersecting] = useState(false);
@@ -108,6 +110,15 @@ const WhatsAcheived = () => {
               />
             </div>
           </div>
+          <article className="mt-4 max-w-[496px] rounded-2xl border border-cN300 bg-cWhite p-5 shadow-md">
+            <div className="flex items-start gap-3">
+              <img src="/assets/home/award.svg" alt="" className="mt-1 h-5 w-5 shrink-0" />
+              <div className="space-y-2">
+                <h3 className="text-lg font-extrabold text-cRed">{openScienceAwardTitle}</h3>
+                <p className="text-cN800">{openScienceAwardDescription}</p>
+              </div>
+            </div>
+          </article>
         </div>
       </div>
     </div>
