@@ -1,3 +1,4 @@
+import HomeFeatures from "@/app/components/HomeFeatures";
 import HomeOverview from "./components/homeOverview";
 import Intro from "./components/intro";
 import JoinUs from "./components/joinUs";
@@ -11,6 +12,7 @@ function HomePage() {
         <HomeOverview />
       </div>
       <div className="bg-contain bg-blend-soft-light bg-[url('/backgrounds/gr_red_green.svg')] ">
+        <HomeFeatures />
         <Intro />
         <JoinUs />
         <WhyJoin />

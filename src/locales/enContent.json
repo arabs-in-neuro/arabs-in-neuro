@@ -64,6 +64,22 @@
     "invitation": "Interested in helping plan the next SfN Social? Become an AiN member by filling out the membership form on our Members page.",
     "join": "Go to the membership form"
   },
+  "homeFeatures": {
+    "communityTitle": "Connect with AiN",
+    "joinTitle": "Volunteer or join the member directory",
+    "joinText": "Arab scientists can use the AiN membership form to express interest in volunteering or choose to be listed in the public member directory.",
+    "joinAction": "Fill out the membership form",
+    "speakersTitle": "Find speakers for your conference",
+    "speakersText": "Broaden the range of perspectives at your event by finding Arab neuroscientists through the public member directory. In directory search, select “speaking engagements” under contact reasons and search by name, field, or keyword.",
+    "speakersAction": "Search the member directory",
+    "partnerEvent": "Partner event",
+    "eventTitle": "SAF Dementia Conference",
+    "eventDate": "8–10 January 2027 · Online",
+    "eventTheme": "Dementia in the MENA Region: Together Towards Earlier Detection and Better Patient Outcomes",
+    "eventDescription": "Researchers, clinicians, educators, and science communicators will come together to explore dementia research and care in the MENA region. The programme spans experimental and clinical research, biomarkers, emerging technologies, neuroethics, and public engagement.",
+    "eventAction": "Conference information and registration",
+    "eventGraphic": "SAF conference poster. Free registration by 2 January 2027."
+  },
   "home": {
     "arabsInNeuroscience": "Arabs In Neuroscience",
     "joinUsExploring": "Join us in exploring the fascinating world of neuroscience, communicating with colleagues across the globe, and democratizing education.",
