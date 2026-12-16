@@ -31,13 +31,13 @@
   },
   "biomedicalHackathon": {
     "title": "Biomedical Neurotech Hackathon",
-    "date": "17–18 March 2027 · Alexandria, Egypt",
+    "location": "Alexandria, Egypt",
     "intro": "Teams from Arab countries are building real-time biomedical systems that use EEG signals to power a device, interface, or tool that addresses a practical need. Teams can use other biosignals alongside EEG.",
     "programTitle": "From training to competition",
     "program": "Following online training in EEG and real-time brain–computer interfaces, teams develop and test their projects before the in-person competition in Alexandria.",
     "teamTitle": "Who takes part",
     "teams": "The hackathon is open to undergraduate and postgraduate students and early-career researchers. Each team needs at least one mentor with experience in EEG and biomedical signal processing.",
-    "registration": "Registration closed on 17 November 2026. We’ll contact teams that applied soon with their results.",
+    "registration": "Registration is closed. We’ll contact teams that applied soon with their results.",
     "partners": "Organizers and partners",
     "roles": [
       "Organized in partnership with",

@@ -30,7 +30,7 @@ export default function BiomedicalHackathonPage() {
         <div className="grid gap-8 md:grid-cols-3 md:gap-10">
           <div className="space-y-4 md:col-span-2">
             <h1 className="text-4xl font-extrabold text-cBlack">{copy.title}</h1>
-            <p className="text-lg font-bold text-cRed">{copy.date}</p>
+            <p className="text-lg font-bold text-cRed">{copy.location}</p>
             <p className="text-cBlack">{copy.intro}</p>
             <section className="space-y-3 pt-4">
               <h2 className="text-2xl font-extrabold text-cBlack">{copy.programTitle}</h2>
