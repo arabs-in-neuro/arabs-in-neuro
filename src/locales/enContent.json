@@ -12,6 +12,7 @@
     "seminars": "Seminars",
     "events": "Events",
     "biomedicalHackathon": "Biomedical Hackathon",
+    "arabConferenceHarvard": "Arab Conference at Harvard 2024",
     "sfnSocial": "SfN Social",
     "contact": "Contact",
     "navigation": "Navigation menu"
@@ -45,6 +46,21 @@
       "Hosted by",
       "Funded by",
       "Award partner"
+    ]
+  },
+  "arabConferenceHarvard": {
+    "date": "April 19–21, 2024",
+    "intro": "Arabs in Neuroscience (AiN) took part in the 2024 Arab Conference at Harvard (ACH), presenting at the Research Symposium and hosting a table at the conference Bazaar.",
+    "aim": "The conference aimed to bring together diverse voices to share ideas, engage in meaningful discussion, and think critically about the future of the Arab world.",
+    "symposiumTitle": "ACH Research Symposium",
+    "symposium": "AiN presented a poster at the ACH Research Symposium on Saturday, April 20, from 1:30 to 4:30 p.m.",
+    "bazaarTitle": "Conference Bazaar",
+    "bazaar": "AiN also hosted a table at the Bazaar during the conference.",
+    "photosTitle": "Photos from the conference",
+    "photos": [
+      "AiN representatives and attendees at the poster session",
+      "Visitors at the AiN table in the Bazaar",
+      "Two attendees at the conference"
     ]
   },
   "sfnSocial": {

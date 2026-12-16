@@ -108,6 +108,7 @@ export default function Navbar({ setPreferredLanguage }) {
     { label: labels.events, items: [
       { href: "/events/biomedical-hackathon", label: labels.biomedicalHackathon, active: pathname === "/events/biomedical-hackathon" },
       { href: "/events/sfn-social", label: labels.sfnSocial, active: pathname === "/events/sfn-social" },
+      { href: "/events/arab-conference-harvard-2024", label: labels.arabConferenceHarvard, active: pathname === "/events/arab-conference-harvard-2024" },
     ] },
     { href: "/seminars", label: labels.seminars },
     { href: "/join", label: labels.opportunities },
