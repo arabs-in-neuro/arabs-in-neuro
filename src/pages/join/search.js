@@ -60,7 +60,7 @@ export default function MemberSearchPage({ entries, memberMap }) {
   const [reasons, setReasons] = useState([]);
   const searchableEntries = useMemo(() => entries?.map((entry) => ({
     ...entry,
-    searchText: normalizeSearch([entry.name, ...entry.researchFields, ...entry.keywords].join(" ")),
+    searchText: normalizeSearch([entry.name, entry.affiliation, ...entry.researchFields, ...entry.keywords].join(" ")),
     stage: normalizeSearch(entry.position),
     contactReasons: entry.availableTo.map(normalizeSearch),
   })), [entries]);
@@ -140,7 +140,7 @@ export default function MemberSearchPage({ entries, memberMap }) {
             {profileUnavailable && <p role="alert">{labels.unavailable}</p>}
             {!!matches.length && (
               <ul className="divide-y divide-cN300 rounded-xl border border-cN300 bg-cWhite shadow-sm">
-                {matches.slice(0, visible).map(({ id, name, position, researchFields, keywords }) => (
+                {matches.slice(0, visible).map(({ id, name, position, affiliation, researchFields, keywords }) => (
                   <li key={id}>
                     <button
                       type="button"
@@ -151,6 +151,7 @@ export default function MemberSearchPage({ entries, memberMap }) {
                     >
                       <span dir="auto" className="block break-words font-bold text-cGreenDark underline">{name}</span>
                       {position && <span dir="auto" className="mt-1 block break-words text-sm text-cN800">{position}</span>}
+                      {affiliation && <span dir="auto" className="mt-1 block break-words text-sm text-cN800">{affiliation}</span>}
                       {!!researchFields.length && <span dir="auto" className="mt-1 block break-words text-sm text-cN800">{researchFields.join(" · ")}</span>}
                       {!!keywords.length && <span dir="auto" className="mt-1 block break-words text-sm text-cN800">{keywords.join(" · ")}</span>}
                     </button>

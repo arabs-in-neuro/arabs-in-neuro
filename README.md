@@ -24,7 +24,7 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 The static build reads the generated public snapshot in `public/member-directory/`
 and includes only 12 member profiles per page in the Join HTML and Next.js
 navigation data. Subsequent pages use paths such as `/join/page/2/`.
-The separate search page includes member names, fields, keywords, academic
+The separate search page includes member names, affiliations, fields, keywords, academic
 stages, and contact reasons. Visitors can select multiple stages or contact
 reasons. Selecting a result loads its public profile and opens it in a dialog
 while preserving the search and filters.
