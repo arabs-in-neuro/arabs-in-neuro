@@ -1,6 +1,10 @@
-import React, { useState, useEffect } from "react";
-import { useContext } from "react";
+import React, { useContext, useEffect, useRef, useState } from "react";
+import Script from "next/script";
 import LanguageContext from "../../../context/LanguageContext";
+
+const endpoint = process.env.NEXT_PUBLIC_CONTACT_ENDPOINT;
+const siteKey = "0x4AAAAAAG2ujeA8wGHmRaFu";
+const expires = ["expired-callback", "timeout-callback", "error-callback"];
 
 const FormComponent = () => {
   const languageContext = useContext(LanguageContext);
@@ -15,10 +19,17 @@ const FormComponent = () => {
     incorrectCaptcha,
     messageReceived,
   } = currentContent.contact;
+  const widget = useRef(null);
+  const widgetId = useRef(null);
+  const [scriptReady, setScriptReady] = useState(false);
+  const [token, setToken] = useState("");
+  const [sending, setSending] = useState(false);
+  const [submitError, setSubmitError] = useState(false);
   const [captcha, setCaptcha] = useState("");
   const [submittedMessage, setSubmittedMessage] = useState("");
 
   useEffect(() => {
+    if (endpoint) return;
     const urlParams = new URLSearchParams(window.location.search);
     const submittedParam = urlParams.get("submitted");
 
@@ -27,8 +38,46 @@ const FormComponent = () => {
     }
   }, []);
 
-  const handleSubmit = (event) => {
+  useEffect(() => {
+    if (!endpoint || !scriptReady) return;
+    const turnstile = window.turnstile;
+    widgetId.current = turnstile.render(widget.current, {
+      sitekey: siteKey,
+      action: "contact",
+      callback: setToken,
+      ...Object.fromEntries(expires.map((name) => [name, () => setToken("")])),
+    });
+    return () => { turnstile.remove(widgetId.current); };
+  }, [scriptReady]);
+
+  const handleSubmit = async (event) => {
     event.preventDefault();
+    if (endpoint) {
+      if (!token || sending) return;
+      const form = event.currentTarget;
+      setSending(true);
+      setSubmitError(false);
+      setSubmittedMessage("");
+      try {
+        const fields = Object.fromEntries(new FormData(form));
+        const response = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ...fields, token }),
+          signal: AbortSignal.timeout(40000),
+        });
+        if (response.status !== 204) throw new Error("Message was not saved");
+        form.reset();
+        setSubmittedMessage(messageReceived);
+      } catch {
+        setSubmitError(true);
+      } finally {
+        setToken("");
+        window.turnstile.reset(widgetId.current);
+        setSending(false);
+      }
+      return;
+    }
     if (captcha !== "5") {
       alert(incorrectCaptcha);
       return false;
@@ -42,9 +91,7 @@ const FormComponent = () => {
   return (
     <div className="lg:w-1/2">
       <div className="publications">
-        <script type="text/javascript">var submitted = false;</script>
-
-        <iframe
+        {!endpoint && <iframe
           name="hidden_iframe"
           id="hidden_iframe"
           style={{ display: "none" }}
@@ -53,13 +100,13 @@ const FormComponent = () => {
               window.location = "?submitted=true";
             }
           }}
-        ></iframe>
+        ></iframe>}
 
         <form
           id="contactform"
-          action="https://docs.google.com/forms/d/e/1FAIpQLSdF6btSqvrYiskbvssC3O74JIVhe-hpbyALAcNN9sf2eZRjCA/formResponse"
+          action={endpoint ? undefined : "https://docs.google.com/forms/d/e/1FAIpQLSdF6btSqvrYiskbvssC3O74JIVhe-hpbyALAcNN9sf2eZRjCA/formResponse"}
           method="post"
-          target="hidden_iframe"
+          target={endpoint ? undefined : "hidden_iframe"}
           onSubmit={handleSubmit}
           className="max-w-lg mx-auto"
         >
@@ -73,7 +120,8 @@ const FormComponent = () => {
                 className="form-control border-cN300 shadow-md p-2 rounded-md my-2 w-full"
                 id="name"
                 placeholder={name}
-                name="entry.435430897"
+                name={endpoint ? "name" : "entry.435430897"}
+                maxLength={120}
                 required
               />
             </div>
@@ -86,7 +134,8 @@ const FormComponent = () => {
                 className="form-control border-gray-300 shadow-md p-2 rounded-md my-2 w-full"
                 id="email"
                 placeholder={email}
-                name="entry.86580912"
+                name={endpoint ? "email" : "entry.86580912"}
+                maxLength={254}
                 required
               />
             </div>
@@ -99,7 +148,8 @@ const FormComponent = () => {
                 className="form-control border-cN300 shadow-md p-2 rounded-md my-2 w-full"
                 id="subject"
                 placeholder={subject}
-                name="entry.1456137451"
+                name={endpoint ? "subject" : "entry.1456137451"}
+                maxLength={200}
               />
             </div>
             <div>
@@ -111,12 +161,19 @@ const FormComponent = () => {
                 className="form-control border-cN300 shadow-md p-2 rounded-md my-2 w-full"
                 id="message"
                 placeholder={message}
-                name="entry.1141301720"
+                name={endpoint ? "message" : "entry.1141301720"}
+                maxLength={5000}
                 required
               ></textarea>
             </div>
           </div>
 
+          {endpoint ? (
+            <div className="mt-4">
+              <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" onReady={() => setScriptReady(true)} onError={() => setSubmitError(true)} />
+              <div ref={widget} />
+            </div>
+          ) : (
           <div>
             <label htmlFor="captcha" className="font-bold">
               {captchaMath}
@@ -132,18 +189,20 @@ const FormComponent = () => {
             />
           </div>
 
+          )}
           <div className="flex justify-center items-center mt-4">
             <button
               className="w-full flex items-center justify-center bg-cGreen text-white px-5 py-2 rounded-md"
               type="submit"
-              role="button"
+              disabled={Boolean(endpoint && (!token || sending))}
             >
               {submit}
               <img className="ml-2" src="/icons/send.svg" alt="send" />
             </button>
           </div>
+          {submitError && <p role="alert" className="mt-4 text-cRedDark">{currentContent.contact.submitError}</p>}
           {submittedMessage && (
-            <div className="flex justify-center items-center bg-green-200 text-green-800 p-3 my-4">
+            <div role="status" className="flex justify-center items-center bg-green-200 text-green-800 p-3 my-4">
               {messageReceived}
             </div>
           )}

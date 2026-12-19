@@ -166,6 +166,7 @@
     "captchaMath": "Captcha Math*",
     "submit": "Submit",
     "incorrectCaptcha": "Incorrect Captcha. Please try again.",
+    "submitError": "We couldn’t send your message. Please try again.",
     "messageReceived": "Your message is successfully received!"
   },
   "opportunities": {

@@ -93,6 +93,8 @@ jobs:
 
       # 5️⃣ Build and export Next.js static site
       - name: Build and export site
+        env:
+          NEXT_PUBLIC_CONTACT_ENDPOINT: ${{ vars.AIN_STAGING_CONTACT_ENDPOINT || 'https://ain-contact-form-1007673629472.northamerica-northeast1.run.app/contact' }}
         run: npm run export
         # ✅ Stops deployment if build fails
 

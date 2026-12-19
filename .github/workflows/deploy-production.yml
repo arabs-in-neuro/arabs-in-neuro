@@ -95,6 +95,8 @@ jobs:
           test -s public/member-directory/map.json
 
       - name: Build and export Next.js site
+        env:
+          NEXT_PUBLIC_CONTACT_ENDPOINT: ${{ vars.AIN_PRODUCTION_CONTACT_ENDPOINT }}
         run: npm run export
 
       - name: Authenticate to GCP
