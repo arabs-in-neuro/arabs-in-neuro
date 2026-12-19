@@ -1,6 +1,10 @@
 import { createServer } from "node:http";
 
-const origins = new Set(["https://www.arabsinneuro.org", "http://ain.arabsinneuro.org"]);
+const origins = new Set([
+  "https://arabsinneuro.org",
+  "https://www.arabsinneuro.org",
+  "http://ain.arabsinneuro.org",
+]);
 const { AIN_TURNSTILE_SECRET, AIN_CONTACT_SHEET_ID, AIN_CONTACT_WRITER } = process.env;
 const fields = [
   { name: "name", maxLength: 120, required: true },
@@ -13,7 +17,17 @@ async function googleRequest(url, options) {
   const response = await fetch(url, { ...options, signal: AbortSignal.timeout(8000) });
   if (!response.ok) {
     const service = new URL(url).hostname;
-    console.error(`Contact request to ${service} failed with HTTP ${response.status}.`);
+    const body = await response.json().catch(() => null);
+    const error = body?.error;
+    const details = Array.isArray(error?.details) ? error.details : [];
+    const legacyErrors = Array.isArray(error?.errors) ? error.errors : [];
+    const codes = [error?.status, ...[...details, ...legacyErrors].map((item) => item?.reason)]
+      .filter((code) => typeof code === "string" && /^[a-z][a-z0-9_]{0,63}$/i.test(code));
+    const message = typeof error?.message === "string" ? error.message : "";
+    if (/protected (cell|range|sheet|object)/i.test(message)) codes.push("PROTECTED_RANGE");
+    if (/caller does not have permission/i.test(message)) codes.push("CALLER_PERMISSION_DENIED");
+    if (/insufficient authentication scopes/i.test(message)) codes.push("ACCESS_TOKEN_SCOPE_INSUFFICIENT");
+    console.error(`Contact request to ${service} failed with HTTP ${response.status}. Google codes: ${[...new Set(codes)].join(", ") || "none"}.`);
     throw new Error("Contact storage request failed.");
   }
   return response.json();
