@@ -12,7 +12,6 @@ export default function ArabConferenceHarvardPage() {
   return (
     <main className="bg-cover bg-blend-soft-light bg-[url('/backgrounds/opportunities.svg')]">
       <Head>
-        <title>{title}</title>
         <meta name="description" content={copy.intro} />
       </Head>
       <div className="mx-auto max-w-7xl space-y-10 px-5 py-10 md:px-10 md:py-20 lg:px-20">

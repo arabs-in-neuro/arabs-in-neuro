@@ -4,7 +4,7 @@ import LanguageContext from "@/context/LanguageContext";
 import MemberProfileDialog, { MemberName, MemberPhoto } from "./MemberProfileDialog";
 
 function directoryPageHref(page) {
-  return `${page === 1 ? "/join/" : `/join/page/${page}/`}#member-directory-title`;
+  return `${page === 1 ? "/members/" : `/join/page/${page}/`}#member-directory-title`;
 }
 
 const pageLinkClass = "rounded-md border border-cN400 bg-cWhite px-4 py-2 font-semibold text-cGreenDark hover:bg-cN100 focus-visible:outline-cGreenDark";

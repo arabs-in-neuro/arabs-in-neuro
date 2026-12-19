@@ -5,7 +5,7 @@ export default function Volunteer() {
   const router = useRouter();
 
   useEffect(() => {
-    router.replace('/join'); 
+    router.replace('/members');
   }, [router]);
 
   return null;

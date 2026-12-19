@@ -1,4 +1,10 @@
 {
+  "pageTitles": {
+    "site": "Arabs in Neuroscience",
+    "courseDetails": "Computational Neuroscience Course Details",
+    "isn2024": "Ibn Sina Neurotech 2024",
+    "volunteer": "Volunteer"
+  },
   "navbar": {
     "home": "Home",
     "about": "About",

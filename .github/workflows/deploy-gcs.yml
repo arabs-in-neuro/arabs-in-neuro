@@ -132,14 +132,15 @@ jobs:
           mkdir -p build/join/page
           gcloud storage rsync --recursive --delete-unmatched-destination-objects build/join/page gs://ain.arabsinneuro.org/join/page
           shopt -s nullglob
-          directory_pages=(build/join/search/index.html "${join_data[0]%/join.json}/join/search.json"
+          directory_pages=(build/members/index.html "${join_data[0]%/join.json}/members.json"
+            build/join/search/index.html "${join_data[0]%/join.json}/join/search.json"
             build/join/page/*/index.html "${join_data[0]%/join.json}"/join/page/*.json)
           gcloud storage objects update "${directory_pages[@]/#build\//gs://ain.arabsinneuro.org/}" \
             --cache-control='no-cache, max-age=0'
           current_build_prefix="${current_join_data%/join.json}/"
           published_join_data=$(gcloud storage ls 'gs://ain.arabsinneuro.org/_next/data/**')
           while IFS= read -r object; do
-            if [[ "$object" =~ ^gs://ain\.arabsinneuro\.org/_next/data/[^/]+/join(\.json|/search\.json|/page/[0-9]+\.json)$ &&
+            if [[ "$object" =~ ^gs://ain\.arabsinneuro\.org/_next/data/[^/]+/(members\.json|join(\.json|/search\.json|/page/[0-9]+\.json))$ &&
                   "$object" != "$current_build_prefix"* ]]; then
               gcloud storage rm "$object"
             fi
@@ -185,9 +186,12 @@ jobs:
             fi
           }
 
+          members_data="${join_data[0]%/join.json}/members.json"
           search_data="${join_data[0]%/join.json}/join/search.json"
           for attempt in 1 2 3; do
-            if check_public /join/ build/join/index.html &&
+            if check_public /members/ build/members/index.html &&
+               check_public "/${members_data#build/}" "$members_data" &&
+               check_public /join/ build/join/index.html &&
                check_public "/${join_data[0]#build/}" "${join_data[0]}" &&
                check_public /join/search/ build/join/search/index.html &&
                check_public "/${search_data#build/}" "$search_data" &&

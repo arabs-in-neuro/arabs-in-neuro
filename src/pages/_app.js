@@ -44,6 +44,29 @@ function MyApp({ Component, pageProps }) {
 
   const isArabic = preferredLanguage === "ar";
 
+  const { navbar, pageTitles, memberDirectory } = currentContent;
+  const siteTitle = pageTitles.site;
+  const titles = {
+    "/about": navbar.about,
+    "/contact": navbar.contact,
+    "/donate": navbar.donate,
+    "/faq": navbar.faq,
+    "/join": navbar.opportunities,
+    "/join/page/[page]": navbar.opportunities,
+    "/join/search": memberDirectory.search,
+    "/members": navbar.opportunities,
+    "/school": navbar.courses,
+    "/school/details": pageTitles.courseDetails,
+    "/school/isn": navbar.isnSchool,
+    "/school/isn/summer-2024": pageTitles.isn2024,
+    "/seminars": currentContent.seminars.title,
+    "/events/arab-conference-harvard-2024": navbar.arabConferenceHarvard,
+    "/events/biomedical-hackathon": currentContent.biomedicalHackathon.title,
+    "/events/sfn-social": navbar.sfnSocial,
+    "/volunteer": pageTitles.volunteer,
+  };
+  const pageTitle = titles[router.pathname];
+
   const direction = isArabic ? "rtl" : "ltr";
   const Layout = Component.Layout || (({ children }) => <>{children}</>);
 
@@ -57,6 +80,7 @@ function MyApp({ Component, pageProps }) {
     >
       <div dir={direction} className="flex flex-col min-h-screen">
         <Head>
+          <title>{pageTitle ? `${pageTitle} | ${siteTitle}` : siteTitle}</title>
           <link rel="icon" href="/logo/ain.png" />
         </Head>
         <Navbar setPreferredLanguage={setPreferredLanguage} />

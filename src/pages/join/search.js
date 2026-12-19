@@ -97,7 +97,7 @@ export default function MemberSearchPage({ entries, memberMap }) {
   return (
     <main className="min-h-screen bg-cover bg-blend-soft-light bg-[url('/backgrounds/faq.svg')]">
       <section className="mx-auto max-w-4xl space-y-6 px-5 py-12 sm:px-10">
-        <Link href="/join/#member-directory-title" className="inline-block font-semibold text-cGreenDark underline">
+        <Link href="/members/#member-directory-title" className="inline-block font-semibold text-cGreenDark underline">
           {labels.backToDirectory}
         </Link>
         {memberMap && <MemberMap map={memberMap} />}

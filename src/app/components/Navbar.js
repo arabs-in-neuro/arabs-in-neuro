@@ -111,7 +111,7 @@ export default function Navbar({ setPreferredLanguage }) {
       { href: "/events/arab-conference-harvard-2024", label: labels.arabConferenceHarvard, active: pathname === "/events/arab-conference-harvard-2024" },
     ] },
     { href: "/seminars", label: labels.seminars },
-    { href: "/join", label: labels.opportunities },
+    { href: "/members", label: labels.opportunities },
     { href: "/donate", label: labels.donate },
   ];
 
@@ -120,7 +120,7 @@ export default function Navbar({ setPreferredLanguage }) {
       if (items) {
         return <NavigationDropdown key={label} label={label} links={items} pathname={pathname} mobile={mobile} onNavigate={mobile ? () => setIsOpen(false) : undefined} />;
       }
-      const active = pathname === href || (href === "/join" && pathname.startsWith("/join/"));
+      const active = pathname === href || (href === "/members" && (pathname === "/join" || pathname.startsWith("/join/")));
       return (
         <Link
           key={href}

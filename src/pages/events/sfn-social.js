@@ -22,7 +22,6 @@ export default function SfnSocialPage() {
   return (
     <main className="bg-cover bg-blend-soft-light bg-[url('/backgrounds/opportunities.svg')]">
       <Head>
-        <title>{title}</title>
         <meta name="description" content={intro} />
       </Head>
       <div className="mx-auto max-w-7xl px-5 py-10 md:px-10 md:py-20 lg:px-20">
@@ -52,7 +51,7 @@ export default function SfnSocialPage() {
             <h2 className="text-xl font-extrabold">{organize}</h2>
             <p>{invitation}</p>
             <Link
-              href="/join/#membership-form"
+              href="/members/#membership-form"
               className="inline-block rounded-md bg-cWhite px-4 py-2 font-semibold text-cBlack hover:bg-cN200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cWhite"
             >
               {join}
