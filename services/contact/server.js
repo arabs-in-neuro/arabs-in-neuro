@@ -2,11 +2,20 @@ import { createServer } from "node:http";
 
 const origins = new Set(["https://www.arabsinneuro.org", "http://ain.arabsinneuro.org"]);
 const { AIN_TURNSTILE_SECRET, AIN_CONTACT_SHEET_ID, AIN_CONTACT_WRITER } = process.env;
-const limits = { name: 120, email: 254, subject: 200, message: 5000 };
+const fields = [
+  { name: "name", maxLength: 120, required: true },
+  { name: "email", maxLength: 254, required: true },
+  { name: "subject", maxLength: 200, required: false },
+  { name: "message", maxLength: 5000, required: true },
+];
 
 async function googleRequest(url, options) {
   const response = await fetch(url, { ...options, signal: AbortSignal.timeout(8000) });
-  if (!response.ok) throw new Error(`Google request failed (${response.status})`);
+  if (!response.ok) {
+    const service = new URL(url).hostname;
+    console.error(`Contact request to ${service} failed with HTTP ${response.status}.`);
+    throw new Error("Contact storage request failed.");
+  }
   return response.json();
 }
 
@@ -66,11 +75,12 @@ createServer(async (request, response) => {
   try {
     const submission = await readSubmission(request);
     const token = submission?.token;
-    const values = Object.keys(limits).map((key) =>
-      typeof submission?.[key] === "string" ? submission[key].trim() : "",
+    const values = fields.map(({ name }) =>
+      typeof submission?.[name] === "string" ? submission[name].trim() : "",
     );
     if (typeof token !== "string" || !token || token.length > 2048 ||
-        values.some((value, index) => !value || value.length > Object.values(limits)[index]) ||
+        fields.some(({ required, maxLength }, index) =>
+          (required && !values[index]) || values[index].length > maxLength) ||
         !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(values[1])) return send(400);
     if (!AIN_TURNSTILE_SECRET || !AIN_CONTACT_SHEET_ID || !AIN_CONTACT_WRITER) return send(503);
 
@@ -81,7 +91,14 @@ createServer(async (request, response) => {
     });
     if (!verification.ok) return send(502);
     const result = await verification.json();
-    if (!result.success || result.action !== "contact" || result.hostname !== new URL(origin).hostname) return send(403);
+    if (!result.success) {
+      console.warn("Turnstile rejected the contact token.");
+      return send(403);
+    }
+    if (result.action !== "contact" || result.hostname !== new URL(origin).hostname) {
+      console.warn("Contact token action or hostname did not match.");
+      return send(403);
+    }
 
     await appendMessage(values);
     return send(204);
